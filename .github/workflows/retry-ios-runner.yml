@@ -1,0 +1,66 @@
+name: Retry unassigned macOS runner
+
+on:
+  workflow_run:
+    workflows: ["iOS"]
+    types: [completed]
+    branches: [main]
+
+permissions:
+  actions: write
+  contents: read
+
+jobs:
+  retry:
+    # Only inspect failed iOS runs. The script below distinguishes runner
+    # allocation cancellations from real build/test failures.
+    if: github.event.workflow_run.conclusion == 'failure'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Retry only when GitHub never assigned a runner
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const run = context.payload.workflow_run;
+
+            // Three total attempts maximum: the original plus two retries.
+            if ((run.run_attempt ?? 1) >= 3) {
+              core.notice('Runner retry limit reached; leaving the run for manual investigation.');
+              return;
+            }
+
+            const jobs = await github.paginate(
+              github.rest.actions.listJobsForWorkflowRun,
+              {
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                run_id: run.id,
+                per_page: 100
+              }
+            );
+
+            if (jobs.length === 0) {
+              core.notice('No jobs were returned; not retrying.');
+              return;
+            }
+
+            const allWereUnassigned = jobs.every(job =>
+              job.conclusion === 'cancelled' &&
+              (job.runner_id === 0 || job.runner_id == null) &&
+              (!job.steps || job.steps.length === 0)
+            );
+
+            if (!allWereUnassigned) {
+              core.notice('At least one job ran or failed for another reason; not retrying.');
+              return;
+            }
+
+            core.notice(
+              `All ${jobs.length} jobs were cancelled without runner assignment. Starting attempt ${(run.run_attempt ?? 1) + 1} of 3.`
+            );
+
+            await github.rest.actions.reRunWorkflow({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              run_id: run.id
+            });
