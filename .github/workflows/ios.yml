@@ -154,14 +154,12 @@ jobs:
         working-directory: apps/ios
         run: xcodegen generate
 
-      # The `xcode-27` image makes iOS 27.0 simulators for the iPhone 17, 18 Pro and Air, and
-      # none called iPhone 17 Pro, which every iOS script names; its iOS 27.1 runtime runs the
-      # iPhone Duo only. So make the device when the image has none (2026-10-24).
-      - name: Make the iPhone 17 Pro simulator
-        run: >-
-          xcrun simctl list devices available | grep -q 'iPhone 17 Pro ('
-          || xcrun simctl create 'iPhone 17 Pro' com.apple.CoreSimulator.SimDeviceType.iPhone-17-Pro
-          com.apple.CoreSimulator.SimRuntime.iOS-27-0
+      # Select the iPhone Duo on iOS 27.1 by UDID. The build and all
+      # subsequent install, seed and UI-test steps use this same device.
+      - name: Select iPhone Duo simulator
+        run: |
+          DEVICE_ID="$(xcrun simctl list devices available -j | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const j=JSON.parse(s);const d=Object.entries(j.devices).flatMap(([runtime,devices])=>runtime.endsWith("iOS-27-1")?devices:[]).find(device=>device.name==="iPhone Duo");if(!d)process.exit(1);process.stdout.write(d.udid)})')"
+          echo "IOS_SIMULATOR_UDID=$DEVICE_ID" >> "$GITHUB_ENV"
 
       # `build-for-testing` against the device the audit runs on, rather than a generic
       # build. It catches the same compile errors and it leaves behind the two things the
