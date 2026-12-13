@@ -5,6 +5,9 @@ name: iOS — Signulous IPA
 # provisioned Apple App Group and is not needed for the main reading app.
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/ios-signulous.yml']
 
 permissions:
   contents: read
