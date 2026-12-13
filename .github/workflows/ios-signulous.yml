@@ -14,7 +14,7 @@ permissions:
 
 concurrency:
   group: signulous-ipa-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 env:
   DEVELOPER_DIR: /Applications/Xcode_27.1.app/Contents/Developer
