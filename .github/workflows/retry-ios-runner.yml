@@ -2,7 +2,7 @@ name: Retry unassigned macOS runner
 
 on:
   workflow_run:
-    workflows: ["iOS"]
+    workflows: ["iOS", "iOS — Signulous IPA"]
     types: [completed]
     branches: [main]
 
