@@ -1,15 +1,11 @@
 name: iOS
 
 on:
-  # `package.json` is deliberately absent, although the epub job runs
-  # `pnpm test:ios:epub` from it. That file holds every tooling script and every
-  # devDependency for both platforms, so listing it here starts all four macOS jobs
-  # for an Android script, an OpenSpec script or a new lint step. The drift it would
-  # guard against is one flag on one line, and the next iOS pull request catches it
-  # anyway, because that reruns on any `apps/ios/**` change.
+  # iOS simulator commands live in package.json; changes to those commands must
+  # rerun this workflow so the Duo build and test destinations stay in sync.
   push:
     branches: [main]
-    paths: ['apps/ios/**', 'packages/**', 'third_party/**', '.github/workflows/ios.yml', '.swiftlint.yml']
+    paths: ['apps/ios/**', 'packages/**', 'third_party/**', '.github/workflows/ios.yml', '.swiftlint.yml', 'package.json']
   pull_request:
     paths: ['apps/ios/**', 'packages/**', 'third_party/**', '.github/workflows/ios.yml', '.swiftlint.yml']
   # A run on any branch without a pull request: `gh workflow run ios.yml --ref <branch>`. How a
@@ -84,23 +80,17 @@ jobs:
         with:
           node-version: 24
 
-      # The `xcode-27` image makes iOS 27.0 simulators for the iPhone 17, 18 Pro and Air, and
-      # none called iPhone 17 Pro, which every iOS script names; its iOS 27.1 runtime runs the
-      # iPhone Duo only. So make the device when the image has none (2026-10-24).
-      - name: Make the iPhone 17 Pro simulator
-        run: >-
-          xcrun simctl list devices available | grep -q 'iPhone 17 Pro ('
-          || xcrun simctl create 'iPhone 17 Pro' com.apple.CoreSimulator.SimDeviceType.iPhone-17-Pro
-          com.apple.CoreSimulator.SimRuntime.iOS-27-0
+      # Pin the actual iPhone Duo simulator on the iOS 27.1 runtime. Selecting
+      # by UDID avoids ambiguity because this runner also has a 27.2 Duo runtime.
+      - name: Select iPhone Duo simulator
+        run: |
+          DEVICE_ID="$(xcrun simctl list devices available -j | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const j=JSON.parse(s);const d=Object.entries(j.devices).flatMap(([runtime,devices])=>runtime.endsWith("iOS-27-1")?devices:[]).find(device=>device.name==="iPhone Duo");if(!d)process.exit(1);process.stdout.write(d.udid)})')"
+          echo "IOS_SIMULATOR_UDID=$DEVICE_ID" >> "$GITHUB_ENV"
 
-      # Boot the simulator, and wait for the boot to finish, before `xcodebuild`
-      # starts testing. `xcodebuild` boots it too, but it begins the run as soon as
-      # the device answers rather than once its services are up — and the egress
-      # tests measure a WebKit networking process that starts on a cold runtime.
-      # On 2026-09-09 both of them failed with `networkNeverStarted` on a runner
-      # that had never booted the device before the run.
-      - name: Boot the simulator
-        run: xcrun simctl bootstatus 'iPhone 17 Pro' -b
+      # Boot fully before xcodebuild starts; WebKit-backed tests need simulator
+      # services to be ready, not merely a responding device.
+      - name: Boot iPhone Duo simulator
+        run: xcrun simctl bootstatus "$IOS_SIMULATOR_UDID" -b
 
       # This package cannot be tested on the host: Readium is iOS-only, which is
       # the whole reason it is a separate package. A simulator is required.
@@ -164,14 +154,12 @@ jobs:
         working-directory: apps/ios
         run: xcodegen generate
 
-      # The `xcode-27` image makes iOS 27.0 simulators for the iPhone 17, 18 Pro and Air, and
-      # none called iPhone 17 Pro, which every iOS script names; its iOS 27.1 runtime runs the
-      # iPhone Duo only. So make the device when the image has none (2026-10-24).
-      - name: Make the iPhone 17 Pro simulator
-        run: >-
-          xcrun simctl list devices available | grep -q 'iPhone 17 Pro ('
-          || xcrun simctl create 'iPhone 17 Pro' com.apple.CoreSimulator.SimDeviceType.iPhone-17-Pro
-          com.apple.CoreSimulator.SimRuntime.iOS-27-0
+      # Select the iPhone Duo on iOS 27.1 by UDID. The build and all
+      # subsequent install, seed and UI-test steps use this same device.
+      - name: Select iPhone Duo simulator
+        run: |
+          DEVICE_ID="$(xcrun simctl list devices available -j | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const j=JSON.parse(s);const d=Object.entries(j.devices).flatMap(([runtime,devices])=>runtime.endsWith("iOS-27-1")?devices:[]).find(device=>device.name==="iPhone Duo");if(!d)process.exit(1);process.stdout.write(d.udid)})')"
+          echo "IOS_SIMULATOR_UDID=$DEVICE_ID" >> "$GITHUB_ENV"
 
       # `build-for-testing` against the device the audit runs on, rather than a generic
       # build. It catches the same compile errors and it leaves behind the two things the
@@ -224,11 +212,11 @@ jobs:
       # `pnpm test:ios:audit` runs the same steps on a local simulator. The snapshot comparison
       # stays out of CI: its references belong to an iPhone 17 on iOS 26.2.
       - name: Seed the corpus
-        run: node scripts/corpus.mjs --simulator 'iPhone 17 Pro'
+        run: node scripts/corpus.mjs --simulator "$IOS_SIMULATOR_UDID"
 
       - name: Catalogue audit
         id: catalogue
-        run: node scripts/test-ios-ci.mjs --only CatalogueAuditTests
+        run: node scripts/test-ios-ci.mjs --only CatalogueAuditTests --device "$IOS_SIMULATOR_UDID"
 
       - name: Why the audit failed
         # Twelve audit failures on 2026-09-07 named twelve tests and gave no assertion
