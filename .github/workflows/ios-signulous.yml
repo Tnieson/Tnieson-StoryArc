@@ -1,0 +1,75 @@
+name: iOS — Signulous IPA
+
+# Produces an unsigned device IPA for the owner to submit to Signulous for signing.
+# The widget is intentionally removed: its App Group entitlement requires a separately
+# provisioned Apple App Group and is not needed for the main reading app.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: signulous-ipa-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DEVELOPER_DIR: /Applications/Xcode_27.1.app/Contents/Developer
+
+jobs:
+  ipa:
+    name: Build unsigned device IPA
+    runs-on: xcode-27
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Report toolchain
+        run: xcodebuild -version && swift --version
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        working-directory: apps/ios
+        run: xcodegen generate
+
+      - name: Archive for a physical iPhone
+        run: |
+          xcodebuild \
+            -project apps/ios/StoryArc.xcodeproj \
+            -scheme StoryArc \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -archivePath "$RUNNER_TEMP/StoryArc.xcarchive" \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            archive
+
+      - name: Remove the widget extension and package the IPA
+        run: |
+          APP="$RUNNER_TEMP/StoryArc.xcarchive/Products/Applications/StoryArc.app"
+          test -d "$APP"
+          # Signulous will apply its own provisioning profile and signature.
+          # The widget depends on the App Group entitlement, so omit it from this edition.
+          if [ -d "$APP/PlugIns" ]; then
+            find "$APP/PlugIns" -maxdepth 1 -type d -name '*.appex' -prune -exec rm -rf {} +
+            rmdir "$APP/PlugIns" 2>/dev/null || true
+          fi
+          if find "$APP" -type d -name '*.appex' -print -quit | grep -q .; then
+            echo "::error::An app extension remains in the Signulous package."
+            exit 1
+          fi
+          mkdir -p "$RUNNER_TEMP/package/Payload"
+          ditto "$APP" "$RUNNER_TEMP/package/Payload/StoryArc.app"
+          cd "$RUNNER_TEMP/package"
+          ditto -c -k --sequesterRsrc --keepParent Payload "$RUNNER_TEMP/StoryArc-Signulous.ipa"
+          test -s "$RUNNER_TEMP/StoryArc-Signulous.ipa"
+          unzip -l "$RUNNER_TEMP/StoryArc-Signulous.ipa" | head -40
+
+      - name: Upload IPA for Signulous
+        uses: actions/upload-artifact@v4
+        with:
+          name: StoryArc-Signulous-IPA
+          path: ${{ runner.temp }}/StoryArc-Signulous.ipa
+          if-no-files-found: error
+          retention-days: 14
