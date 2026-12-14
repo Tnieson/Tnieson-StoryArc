@@ -1,4 +1,4 @@
-import SwiftUI
+public import SwiftUI
 
 /// Browse community repositories and install their Aidoku-compatible sources.
 public struct SourceRepositoriesView: View {
@@ -142,7 +142,7 @@ public struct SourceRepositoriesView: View {
                 Text(item.name)
                     .font(.body)
                 if item.resolvedLanguages.isEmpty {
-                    Text("source.repositories.languages.multiple", bundle: .module.inChosenLanguage, locale: .storyArc)
+                    Text(String(localized: "source.repositories.languages.multiple", bundle: .module.inChosenLanguage, locale: .storyArc))
                 } else {
                     Text(item.resolvedLanguages.joined(separator: ", "))
                 }
@@ -150,7 +150,7 @@ public struct SourceRepositoriesView: View {
                     .foregroundStyle(.secondary)
                 HStack(spacing: 4) {
                     // swiftlint:disable:next line_length
-                    Text("source.repositories.version \(item.version) \(item.id)", bundle: .module.inChosenLanguage, locale: .storyArc)
+                    Text(String(localized: "source.repositories.version \(item.version) \(item.id)", bundle: .module.inChosenLanguage, locale: .storyArc))
                 }
                     .font(.caption2)
                     .foregroundStyle(.tertiary)
