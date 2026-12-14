@@ -2215,10 +2215,10 @@ msgid "reader.menu.settings"
 msgstr "Settings"
 
 msgid "reader.menu.themes"
-msgstr "Appearance"
-
-msgid "reader.menu.themes@EpubReaderFeature"
 msgstr "Reading themes"
+
+msgid "reader.menu.themes@ReaderFeature"
+msgstr "Appearance"
 
 msgid "reader.offline.brief"
 msgstr "Waiting for the network…"
@@ -3091,6 +3091,115 @@ msgstr "Remove"
 msgid "source.remove.title %s"
 msgstr "Remove %s?"
 
+msgid "source.repositories.add.action"
+msgstr "Add"
+
+msgid "source.repositories.add.message"
+msgstr "Paste the repository URL. StoryArc accepts Aidoku repository index formats."
+
+msgid "source.repositories.add.title"
+msgstr "Add repository"
+
+msgid "source.repositories.alert.title"
+msgstr "Source repository"
+
+msgid "source.repositories.cancel"
+msgstr "Cancel"
+
+msgid "source.repositories.chapter"
+msgstr "Chapter"
+
+msgid "source.repositories.chapter.added"
+msgstr "Chapter added to your StoryArc library"
+
+msgid "source.repositories.chapters"
+msgstr "Chapters"
+
+msgid "source.repositories.chapters.loading"
+msgstr "Loading chapters…"
+
+msgid "source.repositories.download"
+msgstr "Download"
+
+msgid "source.repositories.empty.description"
+msgstr "Add an Aidoku source repository to browse its available sources."
+
+msgid "source.repositories.empty.title"
+msgstr "No repositories yet"
+
+msgid "source.repositories.error.archiveInvalid"
+msgstr "The downloaded source archive is invalid or unsafe."
+
+msgid "source.repositories.error.downloadFailed"
+msgstr "The source download failed."
+
+msgid "source.repositories.error.importFailed"
+msgstr "StoryArc could not add this chapter to the library."
+
+msgid "source.repositories.error.invalidArchive"
+msgstr "A page archive was missing or invalid."
+
+msgid "source.repositories.error.invalidRepository"
+msgstr "This URL does not contain a supported Aidoku source repository."
+
+msgid "source.repositories.error.invalidSourceIdentifier"
+msgstr "The repository contains an invalid source identifier."
+
+msgid "source.repositories.error.invalidURL"
+msgstr "Enter a valid HTTP or HTTPS repository URL."
+
+msgid "source.repositories.error.missingDownload"
+msgstr "This source does not provide a download URL."
+
+msgid "source.repositories.error.missingManifest"
+msgstr "The archive does not contain source.json."
+
+msgid "source.repositories.error.noPages"
+msgstr "The source returned no pages for this chapter."
+
+msgid "source.repositories.error.pageDownload"
+msgstr "A page could not be downloaded."
+
+msgid "source.repositories.error.pageProcessing"
+msgstr "This source requires custom page processing that StoryArc cannot perform yet."
+
+msgid "source.repositories.error.unsupportedPage"
+msgstr "This chapter contains a page type that StoryArc cannot import yet."
+
+msgid "source.repositories.get"
+msgstr "Get"
+
+msgid "source.repositories.languages.multiple"
+msgstr "Multiple languages"
+
+msgid "source.repositories.loadMore"
+msgstr "Load more"
+
+msgid "source.repositories.loading"
+msgstr "Loading repositories…"
+
+msgid "source.repositories.ok"
+msgstr "OK"
+
+msgid "source.repositories.search"
+msgstr "Search sources"
+
+msgid "source.repositories.title"
+msgstr "Source Repositories"
+
+msgid "source.repositories.update"
+msgstr "Update"
+
+msgid "source.repositories.url"
+msgstr "Repository URL"
+
+msgid "source.repositories.version"
+msgstr "Version"
+
+#, c-format
+msgid "source.repositories.version % %"
+msgstr "Version %1$s · %2$s"
+
 msgid "source.state.connected"
 msgstr "Connected"
 
@@ -3150,6 +3259,9 @@ msgstr "Open a file"
 
 msgid "sources.add.kavita"
 msgstr "Kavita library"
+
+msgid "sources.add.repositories"
+msgstr "Source repositories"
 
 msgid "sources.add.share"
 msgstr "A computer on your network"
