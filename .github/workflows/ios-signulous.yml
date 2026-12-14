@@ -22,7 +22,6 @@ concurrency:
 
 env:
   DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
-  SWIFT_PACKAGE_DIR: ${{ runner.temp }}/StoryArc-SourcePackages
 
 jobs:
   ipa:
@@ -80,6 +79,8 @@ jobs:
         run: |
           # Use a clean, job-local package checkout directory. Retry transient
           # SwiftPM clone/cache failures before starting the archive.
+          SWIFT_PACKAGE_DIR="$RUNNER_TEMP/StoryArc-SourcePackages"
+          echo "SWIFT_PACKAGE_DIR=$SWIFT_PACKAGE_DIR" >> "$GITHUB_ENV"
           for attempt in 1 2 3; do
             echo "Resolving Swift packages (attempt $attempt of 3)"
             rm -rf "$SWIFT_PACKAGE_DIR"
