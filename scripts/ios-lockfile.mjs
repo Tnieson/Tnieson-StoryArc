@@ -49,8 +49,9 @@ function requirements(source) {
     const url = call.match(/url:\s*"([^"]+)"/)?.[1]
     if (!url) continue
     const exact = call.match(/exact:\s*"([^"]+)"/)?.[1]
-    const loose = call.match(/\b(from|branch|revision):\s*"([^"]+)"/)
-    found.push({ url, identity: identityOf(url), exact, loose: loose?.[1] })
+    const revision = call.match(/revision:\s*"([^"]+)"/)?.[1]
+    const loose = call.match(/\b(from|branch):\s*"([^"]+)"/)
+    found.push({ url, identity: identityOf(url), exact, revision, loose: loose?.[1] })
   }
   return found
 }
@@ -83,18 +84,17 @@ function check(root) {
     ? new Map(
         JSON.parse(readFileSync(lockPath, 'utf8')).pins.map((pin) => [
           pin.identity,
-          pin.state.version,
+          pin.state,
         ]),
       )
     : new Map()
 
   for (const manifest of MANIFESTS) {
     for (const dependency of requirements(readFileSync(join(root, manifest), 'utf8'))) {
-      if (!dependency.exact) {
+      if (!dependency.exact && !dependency.revision) {
         failures.push(
           `${manifest} declares ${dependency.identity} with \`${dependency.loose ?? 'a range'}:\`. ` +
-            'A floating requirement re-resolves to whatever is newest on the next clean ' +
-            'checkout — use `exact:` so the version moves in a reviewed diff.',
+            'A floating requirement re-resolves on a clean checkout — use `exact:` or a full `revision:` pin.',
         )
         continue
       }
@@ -102,10 +102,15 @@ function check(root) {
       const pinned = pins.get(dependency.identity)
       if (pinned === undefined) {
         failures.push(`${LOCKFILE} has no pin for ${dependency.identity}, which ${manifest} requires`)
-      } else if (pinned !== dependency.exact) {
+      } else if (dependency.revision && pinned.revision !== dependency.revision) {
+        failures.push(
+          `${manifest} requires ${dependency.identity} revision ${dependency.revision}, ` +
+            `but the app resolved ${pinned.revision ?? 'no revision'}. Re-resolve and commit the lockfile.`,
+        )
+      } else if (dependency.exact && pinned.version !== dependency.exact) {
         failures.push(
           `${manifest} requires ${dependency.identity} ${dependency.exact}, ` +
-            `but the app resolved ${pinned}. Re-resolve and commit the lockfile.`,
+            `but the app resolved ${pinned.version ?? 'no version'}. Re-resolve and commit the lockfile.`,
         )
       }
     }
@@ -151,6 +156,13 @@ if (mode === '--self-test') {
           '.package(\n  // a comment\n  url: "https://github.com/x/SMBClient.git",\n  exact: "0.3.1"\n)',
         )
         return only.identity === 'smbclient' && only.exact === '0.3.1'
+      },
+    ],
+    [
+      '`revision:` is accepted',
+      () => {
+        const [only] = requirements('.package(url: "https://example.com/Thing.git", revision: "0123456789abcdef")')
+        return only.revision === '0123456789abcdef'
       },
     ],
     ['the repository itself passes', () => check(ROOT).length === 0],

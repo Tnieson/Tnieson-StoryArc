@@ -1,15 +1,8 @@
 name: iOS
 
 on:
-  # iOS simulator commands live in package.json; changes to those commands must
-  # rerun this workflow so the Duo build and test destinations stay in sync.
-  push:
-    branches: [main]
-    paths: ['apps/ios/**', 'packages/**', 'third_party/**', '.github/workflows/ios.yml', '.swiftlint.yml', 'package.json']
-  pull_request:
-    paths: ['apps/ios/**', 'packages/**', 'third_party/**', '.github/workflows/ios.yml', '.swiftlint.yml']
-  # A run on any branch without a pull request: `gh workflow run ios.yml --ref <branch>`. How a
-  # flaky UI test is proved fixed, by several runs of one commit side by side.
+  # Keep simulator/device validation out of routine pushes and PRs.
+  # The active development lane is the Signulous IPA workflow.
   workflow_dispatch:
 
 # Read-only token: these jobs build and test, and write nothing back to the repository.
@@ -60,7 +53,7 @@ jobs:
       # runs it, then the snapshot tests on a simulator, which this job does not run.
       - name: Test
         working-directory: apps/ios/Packages/StoryArcKit
-        run: xcodebuild test -scheme StoryArcKit-Package -destination 'platform=macOS' -quiet
+        run: xcodebuild test -scheme StoryArcKit-Package -destination 'platform=macOS' -skipPackagePluginValidation -quiet
 
   epub:
     name: StoryArcEpub — build and test

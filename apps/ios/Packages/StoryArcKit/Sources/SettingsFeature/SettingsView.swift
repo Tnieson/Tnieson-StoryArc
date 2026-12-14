@@ -50,6 +50,7 @@ public struct SettingsView: View {
     private let onAddCatalogue: () -> Void
     private let onAddKavita: () -> Void
     private let onAddShare: () -> Void
+    private let onAddRepositories: () -> Void
     /// Moves a source to the position a drag reports. `sources`: the order persists, and
     /// decides which of two sources holding one title the library shows.
     private let onReorderSource: (Source.ID, Int) -> Void
@@ -122,6 +123,7 @@ public struct SettingsView: View {
         onAddCatalogue: @escaping () -> Void = {},
         onAddKavita: @escaping () -> Void = {},
         onAddShare: @escaping () -> Void = {},
+        onAddRepositories: @escaping () -> Void = {},
         onReorderSource: @escaping (Source.ID, Int) -> Void = { _, _ in },
         onSourceAction: @escaping (Source, SourceAction) async -> Void = { _, _ in },
         downloads: DownloadLibrary = DownloadLibrary(),
@@ -151,6 +153,7 @@ public struct SettingsView: View {
         self.onAddCatalogue = onAddCatalogue
         self.onAddKavita = onAddKavita
         self.onAddShare = onAddShare
+        self.onAddRepositories = onAddRepositories
         self.onReorderSource = onReorderSource
         self.onSourceAction = onSourceAction
         self.downloads = downloads
@@ -288,6 +291,7 @@ public struct SettingsView: View {
                 onAddCatalogue: onAddCatalogue,
                 onAddKavita: onAddKavita,
                 onAddShare: onAddShare,
+                onAddRepositories: onAddRepositories,
                 downloads: downloads,
                 perform: onSourceAction,
                 onReorder: onReorderSource,
