@@ -8,7 +8,7 @@ on:
   # reach main. Pull-request updates use the iOS validation workflow instead.
   workflow_dispatch:
   push:
-    branches: [main]
+    branches: [main, fallback/xcode-26-build]
     paths: ['.github/workflows/ios-signulous.yml', 'apps/ios/**']
 
 permissions:
