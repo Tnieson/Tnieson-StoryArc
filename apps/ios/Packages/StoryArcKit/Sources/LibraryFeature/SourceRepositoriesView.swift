@@ -145,7 +145,10 @@ public struct SourceRepositoriesView: View {
                 }
                     .font(.caption)
                     .foregroundStyle(.secondary)
-                Text("source.repositories.version \(item.version) \(item.id)", bundle: .module)
+                HStack(spacing: 4) {
+                    Text("source.repositories.version", bundle: .module)
+                    Text("\(item.version) · \(item.id)")
+                }
                     .font(.caption2)
                     .foregroundStyle(.tertiary)
             }
