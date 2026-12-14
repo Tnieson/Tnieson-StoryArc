@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['.github/workflows/ios-signulous.yml']
+    paths: ['.github/workflows/ios-signulous.yml', 'apps/ios/**']
 
 permissions:
   contents: read
