@@ -136,7 +136,11 @@ public struct SourceRepositoriesView: View {
             VStack(alignment: .leading, spacing: 3) {
                 Text(item.name)
                     .font(.body)
-                Text(item.resolvedLanguages.isEmpty ? "source.repositories.languages.multiple" : item.resolvedLanguages.joined(separator: ", "), bundle: .module)
+                if item.resolvedLanguages.isEmpty {
+                    Text("source.repositories.languages.multiple", bundle: .module)
+                } else {
+                    Text(item.resolvedLanguages.joined(separator: ", "))
+                }
                     .font(.caption)
                     .foregroundStyle(.secondary)
                 Text("source.repositories.version \(item.version) \(item.id)", bundle: .module)
