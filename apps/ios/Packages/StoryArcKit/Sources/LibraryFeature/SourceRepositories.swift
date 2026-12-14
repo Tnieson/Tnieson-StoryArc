@@ -246,13 +246,13 @@ public enum RepositoryError: LocalizedError {
 
     public var errorDescription: String? {
         switch self {
-        case .invalidURL: "Enter a valid HTTP or HTTPS repository URL."
-        case .invalidRepository: "This URL does not contain a supported Aidoku source repository."
-        case .invalidSourceIdentifier: "The repository contains an invalid source identifier."
-        case .missingDownload: "This source does not provide a download URL."
-        case .downloadFailed: "The source download failed."
-        case .invalidArchive: "The downloaded source archive is invalid or unsafe."
-        case .missingSourceManifest: "The archive does not contain source.json."
+        case .invalidURL: String(localized: "source.repositories.error.invalidURL", bundle: .module)
+        case .invalidRepository: String(localized: "source.repositories.error.invalidRepository", bundle: .module)
+        case .invalidSourceIdentifier: String(localized: "source.repositories.error.invalidSourceIdentifier", bundle: .module)
+        case .missingDownload: String(localized: "source.repositories.error.missingDownload", bundle: .module)
+        case .downloadFailed: String(localized: "source.repositories.error.downloadFailed", bundle: .module)
+        case .invalidArchive: String(localized: "source.repositories.error.archiveInvalid", bundle: .module)
+        case .missingSourceManifest: String(localized: "source.repositories.error.missingManifest", bundle: .module)
         }
     }
 }
