@@ -139,15 +139,14 @@ public struct SourceRepositoriesView: View {
                 Text(item.name)
                     .font(.body)
                 if item.resolvedLanguages.isEmpty {
-                    Text("source.repositories.languages.multiple", bundle: .module)
+                    Text("source.repositories.languages.multiple", bundle: .module.inChosenLanguage, locale: .storyArc)
                 } else {
                     Text(item.resolvedLanguages.joined(separator: ", "))
                 }
                     .font(.caption)
                     .foregroundStyle(.secondary)
                 HStack(spacing: 4) {
-                    Text("source.repositories.version", bundle: .module)
-                    Text("\(item.version) · \(item.id)")
+                    Text("source.repositories.version \(item.version) \(item.id)", bundle: .module.inChosenLanguage, locale: .storyArc)
                 }
                     .font(.caption2)
                     .foregroundStyle(.tertiary)
