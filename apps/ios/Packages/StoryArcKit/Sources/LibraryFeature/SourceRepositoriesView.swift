@@ -76,29 +76,40 @@ public struct SourceRepositoriesView: View {
             }
         }
         .task { await manager.reload() }
-        .alert("Add repository", isPresented: $showingAddRepository) {
-            TextField("Repository URL", text: $repositoryAddress)
-                .textInputAutocapitalization(.never)
-                .autocorrectionDisabled()
-            Button("Cancel", role: .cancel) { repositoryAddress = "" }
-            Button("Add") {
-                let address = repositoryAddress
-                repositoryAddress = ""
-                Task {
-                    do { try await manager.addRepository(address) }
-                    catch { notice = error.localizedDescription }
+        .alert(
+            showingAddRepository ? "Add repository" : "Source repository",
+            isPresented: Binding(
+                get: { showingAddRepository || notice != nil },
+                set: {
+                    if !$0 {
+                        showingAddRepository = false
+                        notice = nil
+                    }
                 }
+            )
+        ) {
+            if showingAddRepository {
+                TextField("Repository URL", text: $repositoryAddress)
+                    .textInputAutocapitalization(.never)
+                    .autocorrectionDisabled()
+                Button("Cancel", role: .cancel) { repositoryAddress = "" }
+                Button("Add") {
+                    let address = repositoryAddress
+                    repositoryAddress = ""
+                    Task {
+                        do { try await manager.addRepository(address) }
+                        catch { notice = error.localizedDescription }
+                    }
+                }
+            } else {
+                Button("OK", role: .cancel) { notice = nil }
             }
         } message: {
-            Text("Paste the repository URL. StoryArc accepts Aidoku repository index formats.")
-        }
-        .alert("Source repository", isPresented: Binding(
-            get: { notice != nil },
-            set: { if !$0 { notice = nil } }
-        )) {
-            Button("OK", role: .cancel) { notice = nil }
-        } message: {
-            Text(notice ?? "")
+            if showingAddRepository {
+                Text("Paste the repository URL. StoryArc accepts Aidoku repository index formats.")
+            } else {
+                Text(notice ?? "")
+            }
         }
     }
 
