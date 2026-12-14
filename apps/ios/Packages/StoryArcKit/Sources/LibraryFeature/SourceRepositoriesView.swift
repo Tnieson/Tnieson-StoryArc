@@ -25,11 +25,7 @@ public struct SourceRepositoriesView: View {
 
             ForEach(manager.repositories) { repository in
                 Section {
-                    ForEach(repository.sources.filter { item in
-                        search.isEmpty || item.name.localizedCaseInsensitiveContains(search)
-                            || item.id.localizedCaseInsensitiveContains(search)
-                            || item.resolvedLanguages.contains { $0.localizedCaseInsensitiveContains(search) }
-                    }) { item in
+                    ForEach(filteredSources(repository.sources)) { item in
                         sourceRow(item)
                     }
                 } header: {
@@ -126,6 +122,19 @@ public struct SourceRepositoriesView: View {
         }
     }
 
+    private func filteredSources(_ sources: [RepositorySource]) -> [RepositorySource] {
+        guard !search.isEmpty else { return sources }
+
+        return sources.filter { item in
+            let matchesName = item.name.localizedCaseInsensitiveContains(search)
+            let matchesID = item.id.localizedCaseInsensitiveContains(search)
+            let matchesLanguage = item.resolvedLanguages.contains { language in
+                language.localizedCaseInsensitiveContains(search)
+            }
+            return matchesName || matchesID || matchesLanguage
+        }
+    }
+
     @ViewBuilder
     private func sourceRow(_ item: RepositorySource) -> some View {
         HStack(spacing: 12) {
@@ -152,16 +161,18 @@ public struct SourceRepositoriesView: View {
         VStack(alignment: .leading, spacing: 3) {
             Text(item.name)
                 .font(.body)
-            if item.resolvedLanguages.isEmpty {
-                Text(
-                    String(
-                        localized: "source.repositories.languages.multiple",
-                        bundle: .module.inChosenLanguage,
-                        locale: .storyArc
+            Group {
+                if item.resolvedLanguages.isEmpty {
+                    Text(
+                        String(
+                            localized: "source.repositories.languages.multiple",
+                            bundle: .module.inChosenLanguage,
+                            locale: .storyArc
+                        )
                     )
-                )
-            } else {
-                Text(item.resolvedLanguages.joined(separator: ", "))
+                } else {
+                    Text(item.resolvedLanguages.joined(separator: ", "))
+                }
             }
             .font(.caption)
             .foregroundStyle(.secondary)
