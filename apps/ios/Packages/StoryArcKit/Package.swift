@@ -42,6 +42,9 @@ let package = Package(
         // configured. The version moves in a reviewed diff or it does not move.
         // SMBClient 0.3.1, vendored with SMB 3 encryption added. ADR-0019.
         .package(path: "../../../../third_party/SMBClient"),
+        // Aidoku-compatible WASM source execution and archive extraction for community repositories.
+        .package(url: "https://github.com/Aidoku/AidokuRunner", branch: "main"),
+        .package(url: "https://github.com/weichsel/ZIPFoundation", from: "0.9.19"),
     ],
     targets: [
         .target(name: "DesignSystem", dependencies: ["StoryArcCore"]),
@@ -90,6 +93,8 @@ let package = Package(
             dependencies: [
                 "DesignSystem", "StoryArcCore", "Formats", "Playback",
                 "Persistence", "Catalogue", "Kavita", "Smb",
+                .product(name: "AidokuRunner", package: "AidokuRunner"),
+                .product(name: "ZIPFoundation", package: "ZIPFoundation"),
             ],
             resources: [.process("Resources")]
         ),
