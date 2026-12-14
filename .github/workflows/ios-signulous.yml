@@ -41,9 +41,13 @@ jobs:
       - name: Install Metal Toolchain
         shell: bash
         run: |
-          # Export first, then import explicitly. On macOS 26 runners the direct
-          # download can report success while the toolchain disk image remains busy
-          # and the metal compiler is still unavailable to xcodebuild.
+          # GitHub's macOS 26 image may already include this toolchain. Treat that
+          # as success rather than trying to import a duplicate component.
+          if METAL_COMPILER="$(xcrun --find metal 2>/dev/null)" && [ -x "$METAL_COMPILER" ]; then
+            echo "Metal compiler already available: $METAL_COMPILER"
+            exit 0
+          fi
+
           EXPORT_DIR="$RUNNER_TEMP/MetalToolchain"
           mkdir -p "$EXPORT_DIR"
           xcodebuild -downloadComponent metalToolchain -exportPath "$EXPORT_DIR"
@@ -53,7 +57,17 @@ jobs:
             find "$EXPORT_DIR" -maxdepth 3 -print
             exit 1
           fi
-          xcodebuild -importComponent metalToolchain -importPath "$BUNDLE"
+
+          # Import can report "already installed" if the asset became available
+          # between the initial check and import. Verify the compiler afterwards.
+          if ! xcodebuild -importComponent metalToolchain -importPath "$BUNDLE"; then
+            if ! METAL_COMPILER="$(xcrun --find metal 2>/dev/null)" || [ ! -x "$METAL_COMPILER" ]; then
+              echo "::error::Metal Toolchain import failed and the compiler is unavailable."
+              exit 1
+            fi
+            echo "Metal Toolchain became available before import completed."
+          fi
+
           METAL_COMPILER="$(xcrun --find metal)"
           test -x "$METAL_COMPILER"
           echo "Metal compiler installed: $METAL_COMPILER"
