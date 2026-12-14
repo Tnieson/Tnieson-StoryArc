@@ -22,6 +22,7 @@ concurrency:
 
 env:
   DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
+  SWIFT_PACKAGE_DIR: ${{ runner.temp }}/StoryArc-SourcePackages
 
 jobs:
   ipa:
@@ -74,6 +75,29 @@ jobs:
           test -x "$METAL_COMPILER"
           echo "Metal compiler installed: $METAL_COMPILER"
 
+      - name: Resolve Swift package dependencies
+        shell: bash
+        run: |
+          # Use a clean, job-local package checkout directory. Retry transient
+          # SwiftPM clone/cache failures before starting the archive.
+          for attempt in 1 2 3; do
+            echo "Resolving Swift packages (attempt $attempt of 3)"
+            rm -rf "$SWIFT_PACKAGE_DIR"
+            mkdir -p "$SWIFT_PACKAGE_DIR"
+            if xcodebuild \
+              -resolvePackageDependencies \
+              -project apps/ios/StoryArc.xcodeproj \
+              -scheme StoryArc \
+              -clonedSourcePackagesDirPath "$SWIFT_PACKAGE_DIR"; then
+              exit 0
+            fi
+            if [ "$attempt" -lt 3 ]; then
+              sleep 10
+            fi
+          done
+          echo "::error::Swift package resolution failed after 3 attempts."
+          exit 1
+
       - name: Archive for a physical iPhone
         run: |
           xcodebuild \
@@ -82,6 +106,7 @@ jobs:
             -configuration Release \
             -destination 'generic/platform=iOS' \
             -archivePath "$RUNNER_TEMP/StoryArc.xcarchive" \
+            -clonedSourcePackagesDirPath "$SWIFT_PACKAGE_DIR" \
             -skipPackagePluginValidation \
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
