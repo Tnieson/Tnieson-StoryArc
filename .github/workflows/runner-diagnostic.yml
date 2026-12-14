@@ -1,0 +1,23 @@
+name: Runner availability diagnostic
+
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/runner-diagnostic.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  macos-26:
+    name: Test standard GitHub macOS runner
+    runs-on: macos-26
+    steps:
+      - name: Report runner and installed Xcode versions
+        run: |
+          echo "Runner: $RUNNER_OS / $RUNNER_ARCH"
+          sw_vers
+          xcodebuild -version
+          xcode-select -p
+          echo "Available Xcode installations:"
+          ls -1 /Applications | grep -E '^Xcode.*\.app$' || true
