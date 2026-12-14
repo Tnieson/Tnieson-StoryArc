@@ -63,7 +63,7 @@ struct AidokuSourceBrowserView: View {
             if loading { ProgressView().frame(maxWidth: .infinity) }
         }
         .navigationTitle(source.name)
-        .searchable(text: $query, prompt: Text("source.repositories.search.prompt \(source.name)", bundle: .module))
+        .searchable(text: $query, prompt: Text("source.repositories.search", bundle: .module))
         .onSubmit(of: .search) { Task { await search() } }
         .task { await search() }
     }
@@ -115,7 +115,11 @@ private struct AidokuMangaDetailView: View {
                 Text(errorMessage).foregroundStyle(.red)
             }
             if imported {
-                Label("source.repositories.chapter.added", systemImage: "checkmark.circle.fill", bundle: .module)
+                Label {
+                    Text("source.repositories.chapter.added", bundle: .module)
+                } icon: {
+                    Image(systemName: "checkmark.circle.fill")
+                }
                     .foregroundStyle(.green)
             }
             Section {
@@ -125,7 +129,10 @@ private struct AidokuMangaDetailView: View {
                             if let title = chapter.title, !title.isEmpty {
                                 Text(title)
                             } else {
-                                Text("source.repositories.chapter.number \(chapter.chapterNumber.map { String($0) } ?? chapter.key)", bundle: .module)
+                                HStack(spacing: 4) {
+                                    Text("source.repositories.chapter", bundle: .module)
+                                    Text(chapter.chapterNumber.map { String($0) } ?? chapter.key)
+                                }
                             }
                             if let date = chapter.dateUploaded {
                                 Text(date.formatted(date: .abbreviated, time: .omitted))
@@ -251,7 +258,8 @@ private enum SourceImportError: LocalizedError {
         case .noPages: String(localized: "source.repositories.error.noPages", bundle: .module)
         case .unsupportedPage: String(localized: "source.repositories.error.unsupportedPage", bundle: .module)
         case .invalidPageArchive: String(localized: "source.repositories.error.invalidArchive", bundle: .module)
-        case let .pageDownloadFailed(number): String(localized: "source.repositories.error.pageDownload \(number)", bundle: .module)
+        case .pageDownloadFailed: String(localized: "source.repositories.error.pageDownload", bundle: .module)
+        case .storyArcImportFailed: String(localized: "source.repositories.error.importFailed", bundle: .module)
         }
     }
 }
