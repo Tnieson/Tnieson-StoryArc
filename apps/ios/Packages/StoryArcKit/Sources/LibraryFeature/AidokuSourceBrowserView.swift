@@ -207,12 +207,11 @@ private struct AidokuMangaDetailView: View {
                         defer {
                             Task { try? await source.runner.remove(value: imageReference) }
                         }
-                        let responseHeaders = Dictionary(
-                            uniqueKeysWithValues: httpResponse.allHeaderFields.compactMap { key, value in
-                                guard let key = key as? String else { return nil }
-                                return (key, String(describing: value))
-                            }
-                        )
+                        let responseHeaders = httpResponse.allHeaderFields.reduce(into: [String: String]()) {
+                            headers, field in
+                            guard let key = field.key as? String else { return }
+                            headers[key] = String(describing: field.value)
+                        }
                         let aidokuResponse = AidokuRunner.Response(
                             code: httpResponse.statusCode,
                             headers: responseHeaders,
@@ -226,7 +225,7 @@ private struct AidokuMangaDetailView: View {
                             response: aidokuResponse,
                             context: context
                         ), let processedData = processed.pngData() else {
-                            throw SourceImportError.pageProcessingFailed(index + 1)
+                            throw SourceImportError.pageProcessingFailed
                         }
                         try processedData.write(to: destination, options: .atomic)
                     } else {
@@ -283,7 +282,7 @@ private struct AidokuMangaDetailView: View {
 }
 
 private enum SourceImportError: LocalizedError {
-    case noPages, unsupportedPage, invalidPageArchive, pageDownloadFailed(Int), pageProcessingFailed(Int), storyArcImportFailed
+    case noPages, unsupportedPage, invalidPageArchive, pageDownloadFailed(Int), pageProcessingFailed, storyArcImportFailed
 
     var errorDescription: String? {
         switch self {
