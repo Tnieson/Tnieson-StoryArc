@@ -4,25 +4,29 @@ name: iOS — Signulous IPA
 # The widget is intentionally removed: its App Group entitlement requires a separately
 # provisioned Apple App Group and is not needed for the main reading app.
 on:
+  # Build an IPA on demand while developing; also build automatically after changes
+  # reach main. Pull-request updates use the iOS validation workflow instead.
   workflow_dispatch:
   push:
-    branches: [main]
+    branches: [main, fallback/xcode-26-build]
     paths: ['.github/workflows/ios-signulous.yml', 'apps/ios/**']
 
 permissions:
   contents: read
 
 concurrency:
+  # One Signulous build per branch. A newer request supersedes an older queued/running
+  # IPA build for that branch, avoiding duplicate artifacts from successive commits.
   group: signulous-ipa-${{ github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 env:
-  DEVELOPER_DIR: /Applications/Xcode_27.1.app/Contents/Developer
+  DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
 
 jobs:
   ipa:
     name: Build unsigned device IPA
-    runs-on: xcode-27
+    runs-on: macos-26-intel
     steps:
       - uses: actions/checkout@v5
 
@@ -36,6 +40,65 @@ jobs:
         working-directory: apps/ios
         run: xcodegen generate
 
+      - name: Install Metal Toolchain
+        shell: bash
+        run: |
+          # GitHub's macOS 26 image may already include this toolchain. Treat that
+          # as success rather than trying to import a duplicate component.
+          if METAL_COMPILER="$(xcrun --find metal 2>/dev/null)" && [ -x "$METAL_COMPILER" ]; then
+            echo "Metal compiler already available: $METAL_COMPILER"
+            exit 0
+          fi
+
+          EXPORT_DIR="$RUNNER_TEMP/MetalToolchain"
+          mkdir -p "$EXPORT_DIR"
+          xcodebuild -downloadComponent metalToolchain -exportPath "$EXPORT_DIR"
+          BUNDLE="$(find "$EXPORT_DIR" -maxdepth 2 -type d -name '*.exportedBundle' -print -quit)"
+          if [ -z "$BUNDLE" ]; then
+            echo "::error::Metal Toolchain export did not produce an exportedBundle."
+            find "$EXPORT_DIR" -maxdepth 3 -print
+            exit 1
+          fi
+
+          # Import can report "already installed" if the asset became available
+          # between the initial check and import. Verify the compiler afterwards.
+          if ! xcodebuild -importComponent metalToolchain -importPath "$BUNDLE"; then
+            if ! METAL_COMPILER="$(xcrun --find metal 2>/dev/null)" || [ ! -x "$METAL_COMPILER" ]; then
+              echo "::error::Metal Toolchain import failed and the compiler is unavailable."
+              exit 1
+            fi
+            echo "Metal Toolchain became available before import completed."
+          fi
+
+          METAL_COMPILER="$(xcrun --find metal)"
+          test -x "$METAL_COMPILER"
+          echo "Metal compiler installed: $METAL_COMPILER"
+
+      - name: Resolve Swift package dependencies
+        shell: bash
+        run: |
+          # Use a clean, job-local package checkout directory. Retry transient
+          # SwiftPM clone/cache failures before starting the archive.
+          SWIFT_PACKAGE_DIR="$RUNNER_TEMP/StoryArc-SourcePackages"
+          echo "SWIFT_PACKAGE_DIR=$SWIFT_PACKAGE_DIR" >> "$GITHUB_ENV"
+          for attempt in 1 2 3; do
+            echo "Resolving Swift packages (attempt $attempt of 3)"
+            rm -rf "$SWIFT_PACKAGE_DIR"
+            mkdir -p "$SWIFT_PACKAGE_DIR"
+            if xcodebuild \
+              -resolvePackageDependencies \
+              -project apps/ios/StoryArc.xcodeproj \
+              -scheme StoryArc \
+              -clonedSourcePackagesDirPath "$SWIFT_PACKAGE_DIR"; then
+              exit 0
+            fi
+            if [ "$attempt" -lt 3 ]; then
+              sleep 10
+            fi
+          done
+          echo "::error::Swift package resolution failed after 3 attempts."
+          exit 1
+
       - name: Archive for a physical iPhone
         run: |
           xcodebuild \
@@ -44,6 +107,7 @@ jobs:
             -configuration Release \
             -destination 'generic/platform=iOS' \
             -archivePath "$RUNNER_TEMP/StoryArc.xcarchive" \
+            -clonedSourcePackagesDirPath "$SWIFT_PACKAGE_DIR" \
             -skipPackagePluginValidation \
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \

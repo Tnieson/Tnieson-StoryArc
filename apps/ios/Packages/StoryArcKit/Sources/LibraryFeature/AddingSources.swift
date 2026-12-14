@@ -18,6 +18,8 @@ public enum AddedSource: String, Identifiable, CaseIterable, Sendable {
     case kavita
     /// An SMB share.
     case share
+    /// An Aidoku-compatible source repository browser.
+    case repositories
 
     public var id: String { rawValue }
 }

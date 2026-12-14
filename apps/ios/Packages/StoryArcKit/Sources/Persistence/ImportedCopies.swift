@@ -81,8 +81,7 @@ extension DownloadStore {
     /// place.
     public func importing(_ original: URL, into library: DownloadLibrary) throws -> ImportedCopy {
         // A URL from the document picker points outside the sandbox and is unreadable
-        // until its scope is opened. Balanced here rather than by the caller because this
-        // is the only code that reads the bytes.
+        // until its scope is open. Keep the scope for the whole coordinated read.
         let scoped = original.startAccessingSecurityScopedResource()
         defer { if scoped { original.stopAccessingSecurityScopedResource() } }
 
@@ -94,58 +93,67 @@ extension DownloadStore {
             )
         }
 
-        let name = original.lastPathComponent
-        let values = try? original.resourceValues(forKeys: [.fileSizeKey])
-        guard let bytes = values?.fileSize.map(Int64.init) else {
+        var imported: ImportedCopy?
+        var coordinationError: NSError?
+        let coordinator = NSFileCoordinator(filePresenter: nil)
+        coordinator.coordinate(
+            readingItemAt: original,
+            options: [],
+            error: &coordinationError
+        ) { readableURL in
+            do {
+                // Files can hand the app a File Provider or iCloud URL. Its metadata and
+                // bytes must be read inside the provider's coordinated access window;
+                // resourceValues/copyItem outside it can fail even while the file is visible.
+                let values = try readableURL.resourceValues(forKeys: [.fileSizeKey])
+                guard let bytes = values.fileSize.map(Int64.init) else {
+                    throw ImportedCopies.ImportError.unreadable
+                }
+
+                let name = original.lastPathComponent
+                let id = ImportedCopies.identity(name: name, bytes: bytes)
+                let record = Download(
+                    id: id,
+                    sourceID: ImportedCopies.sourceID,
+                    title: original.deletingPathExtension().lastPathComponent,
+                    remote: original,
+                    mediaType: mediaType,
+                    expectedBytes: bytes,
+                    downloadedBytes: bytes
+                )
+                let file = location(of: record)
+
+                // Already here, so the copy is the one the reader already has.
+                if let existing = library[id], FileManager.default.fileExists(atPath: file.path) {
+                    imported = ImportedCopy(library: library, download: existing, file: file)
+                    return
+                }
+
+                try prepare()
+                try FileManager.default.createDirectory(
+                    at: file.deletingLastPathComponent(),
+                    withIntermediateDirectories: true
+                )
+                // A crash can leave bytes without a record; remove those before replacing.
+                try? FileManager.default.removeItem(at: file)
+                try FileManager.default.copyItem(at: readableURL, to: file)
+                DownloadStore.protect(file)
+
+                let saved = library.queueing(record).marking(id, as: .finished)
+                guard let stored = saved[id] else {
+                    throw ImportedCopies.ImportError.unreadable
+                }
+                save(saved)
+                imported = ImportedCopy(library: saved, download: stored, file: file)
+            } catch {
+                return
+            }
+        }
+
+        guard coordinationError == nil, let imported else {
             throw ImportedCopies.ImportError.unreadable
         }
-
-        let id = ImportedCopies.identity(name: name, bytes: bytes)
-        // The record before the path, not after. The store derives the path from the
-        // record's own title, so a title and a filename cannot drift apart the way a
-        // separately-composed stem could — which is how a download came to be written under
-        // one name and looked for under another.
-        let record = Download(
-            id: id,
-            sourceID: ImportedCopies.sourceID,
-            title: original.deletingPathExtension().lastPathComponent,
-            // Where it came from, so a record can say what was imported. Never read back to
-            // fetch anything: an import has nothing to retry.
-            remote: original,
-            mediaType: mediaType,
-            expectedBytes: bytes,
-            downloadedBytes: bytes
-        )
-        let file = location(of: record)
-
-        // Already here, so the copy is the one the reader already has. Checked before the
-        // filesystem work rather than after it: a second `copyItem` onto an existing path
-        // fails, and the reader would be told the import broke when nothing did.
-        if let existing = library[id], FileManager.default.fileExists(atPath: file.path) {
-            return ImportedCopy(library: library, download: existing, file: file)
-        }
-
-        try prepare()
-        do {
-            try FileManager.default.createDirectory(
-                at: file.deletingLastPathComponent(),
-                withIntermediateDirectories: true
-            )
-            // Removed first: a record can be lost while its bytes survive — a crash between
-            // the copy and the save — and `copyItem` onto an existing path throws.
-            try? FileManager.default.removeItem(at: file)
-            try FileManager.default.copyItem(at: original, to: file)
-            DownloadStore.protect(file)
-        } catch {
-            throw ImportedCopies.ImportError.unreadable
-        }
-
-        // Finished through the library's own vocabulary rather than by constructing the
-        // state here, so the copy carries a completion date like every other row does.
-        let saved = library.queueing(record).marking(id, as: .finished)
-        save(saved)
-        guard let stored = saved[id] else { throw ImportedCopies.ImportError.unreadable }
-        return ImportedCopy(library: saved, download: stored, file: file)
+        return imported
     }
 
     /// Every copy the reader imported, largest first.

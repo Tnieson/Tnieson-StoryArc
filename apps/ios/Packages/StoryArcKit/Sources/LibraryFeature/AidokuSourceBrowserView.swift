@@ -56,15 +56,14 @@ struct AidokuSourceBrowserView: View {
             }
             if hasMore {
                 Button { Task { await search(nextPage: true) } } label: {
-                    Text("source.repositories.loadMore", bundle: .module.inChosenLanguage, locale: .storyArc)
+                    Text("source.repositories.loadMore", bundle: .module.inChosenLanguage)
                 }
                     .frame(maxWidth: .infinity)
             }
             if loading { ProgressView().frame(maxWidth: .infinity) }
         }
         .navigationTitle(source.name)
-        // swiftlint:disable:next line_length
-        .searchable(text: $query, prompt: Text("source.repositories.search", bundle: .module.inChosenLanguage, locale: .storyArc))
+        .searchable(text: $query, prompt: Text("source.repositories.search", bundle: .module.inChosenLanguage))
         .onSubmit(of: .search) { Task { await search() } }
         .task { await search() }
     }
@@ -115,13 +114,13 @@ private struct AidokuMangaDetailView: View {
                 Text(description).font(.callout).foregroundStyle(.secondary)
             }
             // swiftlint:disable:next line_length
-            if loading { ProgressView { Text("source.repositories.chapters.loading", bundle: .module.inChosenLanguage, locale: .storyArc) } }
+            if loading { ProgressView { Text("source.repositories.chapters.loading", bundle: .module.inChosenLanguage) } }
             if let errorMessage {
                 Text(errorMessage).foregroundStyle(.red)
             }
             if imported {
                 Label {
-                    Text("source.repositories.chapter.added", bundle: .module.inChosenLanguage, locale: .storyArc)
+                    Text("source.repositories.chapter.added", bundle: .module.inChosenLanguage)
                 } icon: {
                     Image(systemName: "checkmark.circle.fill")
                 }
@@ -135,8 +134,7 @@ private struct AidokuMangaDetailView: View {
                                 Text(title)
                             } else {
                                 HStack(spacing: 4) {
-                                    // swiftlint:disable:next line_length
-                                    Text("source.repositories.chapter", bundle: .module.inChosenLanguage, locale: .storyArc)
+                                    Text("source.repositories.chapter", bundle: .module.inChosenLanguage)
                                     Text(chapter.chapterNumber.map { String($0) } ?? chapter.key)
                                 }
                             }
@@ -151,8 +149,7 @@ private struct AidokuMangaDetailView: View {
                             ProgressView()
                         } else {
                             Button { Task { await download(chapter) } } label: {
-                                // swiftlint:disable:next line_length
-                                Text("source.repositories.download", bundle: .module.inChosenLanguage, locale: .storyArc)
+                                Text("source.repositories.download", bundle: .module.inChosenLanguage)
                             }
                                 .buttonStyle(.bordered)
                                 .controlSize(.small)
@@ -160,7 +157,7 @@ private struct AidokuMangaDetailView: View {
                     }
                 }
             } header: {
-                Text("source.repositories.chapters", bundle: .module.inChosenLanguage, locale: .storyArc)
+                Text("source.repositories.chapters", bundle: .module.inChosenLanguage)
             }
         }
         .navigationTitle(manga.title)
@@ -246,9 +243,11 @@ private struct AidokuMangaDetailView: View {
                         ? "jpg" : URL(fileURLWithPath: filePath).pathExtension
                     destination = work.appendingPathComponent(fallbackName + "." + ext)
                     let (archiveURL, _) = try await URLSession.shared.download(from: url)
-                    guard let archive = Archive(url: archiveURL, accessMode: .read),
-                          let entry = archive[filePath] else { throw SourceImportError.invalidPageArchive }
-                    try archive.extract(entry, to: destination)
+                    let archive = try await Archive(url: archiveURL, accessMode: .read)
+                    guard let entry = try await archive.entries().first(where: { $0.path == filePath }) else {
+                        throw SourceImportError.invalidPageArchive
+                    }
+                    _ = try await archive.extract(entry, to: destination)
                 case let .image(image):
                     destination = work.appendingPathComponent(fallbackName + ".png")
                     guard let data = image.pngData() else {
@@ -264,7 +263,7 @@ private struct AidokuMangaDetailView: View {
                 // swiftlint:disable:next line_length
                 .appendingPathComponent("\(safeFilename(manga.title)) - \(safeFilename(chapter.title ?? "Chapter")).cbz")
             try? FileManager.default.removeItem(at: cbz)
-            try FileManager.default.zipItem(
+            try await FileManager.default.zipItem(
                 at: work,
                 to: cbz,
                 shouldKeepParent: false,
@@ -298,18 +297,17 @@ private enum SourceImportError: LocalizedError {
 
     var errorDescription: String? {
         switch self {
+        case .noPages: String(localized: "source.repositories.error.noPages", bundle: .module.inChosenLanguage)
         // swiftlint:disable:next line_length
-        case .noPages: String(localized: "source.repositories.error.noPages", bundle: .module.inChosenLanguage, locale: .storyArc)
+        case .unsupportedPage: String(localized: "source.repositories.error.unsupportedPage", bundle: .module.inChosenLanguage)
         // swiftlint:disable:next line_length
-        case .unsupportedPage: String(localized: "source.repositories.error.unsupportedPage", bundle: .module.inChosenLanguage, locale: .storyArc)
+        case .invalidPageArchive: String(localized: "source.repositories.error.invalidArchive", bundle: .module.inChosenLanguage)
         // swiftlint:disable:next line_length
-        case .invalidPageArchive: String(localized: "source.repositories.error.invalidArchive", bundle: .module.inChosenLanguage, locale: .storyArc)
+        case .pageDownloadFailed: String(localized: "source.repositories.error.pageDownload", bundle: .module.inChosenLanguage)
         // swiftlint:disable:next line_length
-        case .pageDownloadFailed: String(localized: "source.repositories.error.pageDownload", bundle: .module.inChosenLanguage, locale: .storyArc)
+        case .pageProcessingFailed: String(localized: "source.repositories.error.pageProcessing", bundle: .module.inChosenLanguage)
         // swiftlint:disable:next line_length
-        case .pageProcessingFailed: String(localized: "source.repositories.error.pageProcessing", bundle: .module.inChosenLanguage, locale: .storyArc)
-        // swiftlint:disable:next line_length
-        case .storyArcImportFailed: String(localized: "source.repositories.error.importFailed", bundle: .module.inChosenLanguage, locale: .storyArc)
+        case .storyArcImportFailed: String(localized: "source.repositories.error.importFailed", bundle: .module.inChosenLanguage)
         }
     }
 }
