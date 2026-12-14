@@ -15,7 +15,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: signulous-ipa-${{ github.ref }}
+  group: signulous-ipa-${{ github.ref }}-${{ github.sha }}
   cancel-in-progress: false
 
 env:
