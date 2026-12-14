@@ -1,0 +1,35 @@
+name: Regenerate desktop translations (temporary)
+on:
+  push:
+    branches: [feature/aidoku-source-repositories]
+    paths:
+      - 'apps/ios/**/Localizable.xcstrings'
+      - 'packages/desktop-strings/**/Localizable.xcstrings'
+permissions:
+  contents: write
+concurrency:
+  group: desktop-strings-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.ref }}
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - name: Regenerate desktop translations
+        run: node scripts/strings-desktop.mjs
+      - name: Commit generated translations
+        run: |
+          if git diff --quiet; then
+            echo "Desktop translations are already current."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add apps/desktop-windows/src/StoryArc.Windows/Strings apps/desktop-linux/po
+          git commit -m "chore(i18n): regenerate desktop translations"
+          git push
