@@ -1,6 +1,5 @@
 import SwiftUI
 
-
 /// Browse community repositories and install their Aidoku-compatible sources.
 public struct SourceRepositoriesView: View {
     @State private var manager = SourceRepositoryManager()
