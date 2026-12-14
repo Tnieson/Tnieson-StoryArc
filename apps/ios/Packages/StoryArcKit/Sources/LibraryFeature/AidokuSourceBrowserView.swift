@@ -175,9 +175,6 @@ private struct AidokuMangaDetailView: View {
         errorMessage = nil
         defer { downloading.remove(chapter.key) }
         do {
-            guard !source.features.processesPages else {
-                throw SourceImportError.requiresPageProcessing
-            }
             let pages = try await source.getPageList(manga: details ?? manga, chapter: chapter)
             guard !pages.isEmpty else { throw SourceImportError.noPages }
 
@@ -200,10 +197,41 @@ private struct AidokuMangaDetailView: View {
                         request = URLRequest(url: url)
                     }
                     let (data, response) = try await URLSession.shared.data(for: request)
-                    guard (response as? HTTPURLResponse)?.statusCode ?? 200 < 400, !data.isEmpty else {
+                    guard let httpResponse = response as? HTTPURLResponse,
+                          httpResponse.statusCode < 400,
+                          !data.isEmpty else {
                         throw SourceImportError.pageDownloadFailed(index + 1)
                     }
-                    try data.write(to: destination, options: .atomic)
+                    if source.features.processesPages {
+                        let imageReference = try await source.runner.store(value: data)
+                        defer {
+                            Task { try? await source.runner.remove(value: imageReference) }
+                        }
+                        let responseHeaders = Dictionary(
+                            uniqueKeysWithValues: httpResponse.allHeaderFields.compactMap { key, value in
+                                guard let key = key as? String else { return nil }
+                                return (key, String(describing: value))
+                            }
+                        )
+                        let aidokuResponse = AidokuRunner.Response(
+                            code: httpResponse.statusCode,
+                            headers: responseHeaders,
+                            request: AidokuRunner.Request(
+                                url: request.url,
+                                headers: request.allHTTPHeaderFields ?? [:]
+                            ),
+                            image: imageReference
+                        )
+                        guard let processed = try await source.processPageImage(
+                            response: aidokuResponse,
+                            context: context
+                        ), let processedData = processed.pngData() else {
+                            throw SourceImportError.pageProcessingFailed(index + 1)
+                        }
+                        try processedData.write(to: destination, options: .atomic)
+                    } else {
+                        try data.write(to: destination, options: .atomic)
+                    }
                 case let .zipFile(url, filePath):
                     let ext = URL(fileURLWithPath: filePath).pathExtension.isEmpty
                         ? "jpg" : URL(fileURLWithPath: filePath).pathExtension
@@ -212,7 +240,13 @@ private struct AidokuMangaDetailView: View {
                     guard let archive = Archive(url: archiveURL, accessMode: .read),
                           let entry = archive[filePath] else { throw SourceImportError.invalidPageArchive }
                     try archive.extract(entry, to: destination)
-                case .text, .image:
+                case let .image(image):
+                    destination = work.appendingPathComponent(fallbackName + ".png")
+                    guard let data = image.pngData() else {
+                        throw SourceImportError.unsupportedPage
+                    }
+                    try data.write(to: destination, options: .atomic)
+                case .text:
                     throw SourceImportError.unsupportedPage
                 }
             }
@@ -249,16 +283,15 @@ private struct AidokuMangaDetailView: View {
 }
 
 private enum SourceImportError: LocalizedError {
-    case requiresPageProcessing, noPages, unsupportedPage, invalidPageArchive, pageDownloadFailed(Int), storyArcImportFailed
+    case noPages, unsupportedPage, invalidPageArchive, pageDownloadFailed(Int), pageProcessingFailed(Int), storyArcImportFailed
 
     var errorDescription: String? {
         switch self {
-        case .requiresPageProcessing:
-            String(localized: "source.repositories.error.pageProcessing", bundle: .module.inChosenLanguage, locale: .storyArc)
         case .noPages: String(localized: "source.repositories.error.noPages", bundle: .module.inChosenLanguage, locale: .storyArc)
         case .unsupportedPage: String(localized: "source.repositories.error.unsupportedPage", bundle: .module.inChosenLanguage, locale: .storyArc)
         case .invalidPageArchive: String(localized: "source.repositories.error.invalidArchive", bundle: .module.inChosenLanguage, locale: .storyArc)
         case .pageDownloadFailed: String(localized: "source.repositories.error.pageDownload", bundle: .module.inChosenLanguage, locale: .storyArc)
+        case .pageProcessingFailed: String(localized: "source.repositories.error.pageProcessing", bundle: .module.inChosenLanguage, locale: .storyArc)
         case .storyArcImportFailed: String(localized: "source.repositories.error.importFailed", bundle: .module.inChosenLanguage, locale: .storyArc)
         }
     }
