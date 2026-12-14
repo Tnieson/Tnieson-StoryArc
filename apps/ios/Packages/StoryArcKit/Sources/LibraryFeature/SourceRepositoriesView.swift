@@ -122,6 +122,7 @@ public struct SourceRepositoriesView: View {
         }
     }
 
+    // Keep filtering outside the nested List builder to simplify SwiftUI type checking.
     private func filteredSources(_ sources: [RepositorySource]) -> [RepositorySource] {
         guard !search.isEmpty else { return sources }
 
