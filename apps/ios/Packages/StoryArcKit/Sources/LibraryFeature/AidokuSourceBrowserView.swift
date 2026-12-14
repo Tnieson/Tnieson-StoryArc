@@ -3,7 +3,6 @@ import SwiftUI
 import AidokuRunner
 import ReadiumZIPFoundation
 
-
 /// Search and browse one installed Aidoku source.
 struct AidokuSourceBrowserView: View {
     let source: AidokuRunner.Source
@@ -81,8 +80,11 @@ struct AidokuSourceBrowserView: View {
                 page: requestedPage,
                 filters: []
             )
-            if nextPage { results.append(contentsOf: response.entries) }
-            else { results = response.entries }
+            if nextPage {
+                results.append(contentsOf: response.entries)
+            } else {
+                results = response.entries
+            }
             page = requestedPage
             hasMore = response.hasNextPage
         } catch {
