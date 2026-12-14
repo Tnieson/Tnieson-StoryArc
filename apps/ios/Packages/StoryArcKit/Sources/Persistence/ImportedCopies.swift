@@ -94,7 +94,6 @@ extension DownloadStore {
         }
 
         var imported: ImportedCopy?
-        var readFailure: Error?
         var coordinationError: NSError?
         let coordinator = NSFileCoordinator(filePresenter: nil)
         coordinator.coordinate(
@@ -147,12 +146,11 @@ extension DownloadStore {
                 save(saved)
                 imported = ImportedCopy(library: saved, download: stored, file: file)
             } catch {
-                readFailure = error
+                return
             }
         }
 
         guard coordinationError == nil, let imported else {
-            _ = readFailure
             throw ImportedCopies.ImportError.unreadable
         }
         return imported
