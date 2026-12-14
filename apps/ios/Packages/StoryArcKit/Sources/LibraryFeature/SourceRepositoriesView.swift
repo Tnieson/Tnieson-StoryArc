@@ -11,7 +11,7 @@ public struct SourceRepositoriesView: View {
     public init() {}
 
     private var sources: [RepositorySource] {
-        manager.repositories.flatMap(\\.sources).filter {
+        manager.repositories.flatMap(\.sources).filter {
             search.isEmpty || $0.name.localizedCaseInsensitiveContains(search)
                 || $0.id.localizedCaseInsensitiveContains(search)
                 || $0.resolvedLanguages.contains { $0.localizedCaseInsensitiveContains(search) }
