@@ -133,7 +133,12 @@ public final class SourceRepositoryManager {
     }
 
     public func install(_ item: RepositorySource) async throws {
-        guard let downloadURL = item.resolvedDownloadURL else { throw RepositoryError.missingDownload }
+        guard !item.id.isEmpty, item.id != ".", item.id != "..",
+              item.id.range(of: "^[A-Za-z0-9._-]+$", options: .regularExpression) != nil
+        else { throw RepositoryError.invalidSourceIdentifier }
+        guard let downloadURL = item.resolvedDownloadURL,
+              ["https", "http"].contains(downloadURL.scheme?.lowercased() ?? "")
+        else { throw RepositoryError.missingDownload }
         installing.insert(item.id)
         defer { installing.remove(item.id) }
         let (archiveURL, response) = try await session.download(from: downloadURL)
@@ -153,7 +158,9 @@ public final class SourceRepositoryManager {
         for entry in archive {
             let relative = entry.path
             guard !relative.hasPrefix("/"),
-                  !relative.split(separator: "/").contains("..") else { throw RepositoryError.invalidArchive }
+                  !relative.split(separator: "/").contains(".."),
+                  entry.type == .file || entry.type == .directory
+            else { throw RepositoryError.invalidArchive }
             let output = staging.appendingPathComponent(relative)
             try FileManager.default.createDirectory(
                 at: output.deletingLastPathComponent(),
@@ -235,12 +242,13 @@ public final class SourceRepositoryManager {
 }
 
 public enum RepositoryError: LocalizedError {
-    case invalidURL, invalidRepository, missingDownload, downloadFailed, invalidArchive, missingSourceManifest
+    case invalidURL, invalidRepository, invalidSourceIdentifier, missingDownload, downloadFailed, invalidArchive, missingSourceManifest
 
     public var errorDescription: String? {
         switch self {
         case .invalidURL: "Enter a valid HTTP or HTTPS repository URL."
         case .invalidRepository: "This URL does not contain a supported Aidoku source repository."
+        case .invalidSourceIdentifier: "The repository contains an invalid source identifier."
         case .missingDownload: "This source does not provide a download URL."
         case .downloadFailed: "The source download failed."
         case .invalidArchive: "The downloaded source archive is invalid or unsafe."
