@@ -94,7 +94,7 @@ let package = Package(
                 "DesignSystem", "StoryArcCore", "Formats", "Playback",
                 "Persistence", "Catalogue", "Kavita", "Smb",
                 .product(name: "AidokuRunner", package: "AidokuRunner"),
-                .product(name: "ZIPFoundation", package: "ZIPFoundation"),
+                .product(name: "ReadiumZIPFoundation", package: "zipfoundation"),
             ],
             resources: [.process("Resources")]
         ),
