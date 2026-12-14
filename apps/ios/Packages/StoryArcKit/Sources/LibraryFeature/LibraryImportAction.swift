@@ -94,7 +94,15 @@ public extension View {
             case .folder: model.addFolder(url)
             // `.file`, and also a completion that somehow outlived the pick: copying is the
             // safe answer of the two, since it never adopts a directory as a library.
-            case .file, nil: Task { await model.importFile(url) }
+            case .file, nil:
+                // Start the security scope before creating a Task. The document provider's
+                // grant belongs to this picker callback; handing the URL to an unstarted
+                // task first can let the callback return before the import has access.
+                let scoped = url.startAccessingSecurityScopedResource()
+                Task {
+                    defer { if scoped { url.stopAccessingSecurityScopedResource() } }
+                    await model.importFile(url)
+                }
             }
         }
         .alert(
