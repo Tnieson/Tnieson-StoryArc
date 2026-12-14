@@ -83,7 +83,7 @@ function check(root) {
     ? new Map(
         JSON.parse(readFileSync(lockPath, 'utf8')).pins.map((pin) => [
           pin.identity,
-          pin.state.version,
+          pin.state,
         ]),
       )
     : new Map()
