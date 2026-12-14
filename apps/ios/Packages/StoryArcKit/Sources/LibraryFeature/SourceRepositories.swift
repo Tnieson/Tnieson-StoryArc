@@ -3,6 +3,8 @@ import Observation
 import AidokuRunner
 import ZIPFoundation
 
+// swiftlint:disable line_length
+
 /// Aidoku-compatible repository metadata. Runtime source execution is provided by AidokuRunner.
 public struct RepositorySource: Codable, Hashable, Identifiable, Sendable {
     public let id: String
@@ -210,7 +212,9 @@ public final class SourceRepositoryManager {
                         url: candidate.deletingLastPathComponent().appendingPathComponent(""),
                         name: document.name,
                         feedbackURL: document.feedbackURL.flatMap(URL.init(string:)),
-                        sources: document.sources.map { $0.from(repository: candidate.deletingLastPathComponent().appendingPathComponent("")) }
+                        sources: document.sources.map {
+                            $0.from(repository: candidate.deletingLastPathComponent().appendingPathComponent(""))
+                        }
                     )
                 }
                 let legacy = try decoder.decode([RepositorySource].self, from: data)
@@ -218,9 +222,13 @@ public final class SourceRepositoryManager {
                     url: candidate.deletingLastPathComponent().appendingPathComponent(""),
                     name: candidate.deletingLastPathComponent().lastPathComponent,
                     feedbackURL: nil,
-                    sources: legacy.map { $0.from(repository: candidate.deletingLastPathComponent().appendingPathComponent("")) }
+                    sources: legacy.map {
+                        $0.from(repository: candidate.deletingLastPathComponent().appendingPathComponent(""))
+                    }
                 )
-            } catch { lastError = error }
+            } catch {
+                lastError = error
+            }
         }
         throw lastError
     }
