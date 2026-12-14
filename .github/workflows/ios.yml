@@ -60,7 +60,7 @@ jobs:
       # runs it, then the snapshot tests on a simulator, which this job does not run.
       - name: Test
         working-directory: apps/ios/Packages/StoryArcKit
-        run: xcodebuild test -scheme StoryArcKit-Package -destination 'platform=macOS' -quiet
+        run: xcodebuild test -scheme StoryArcKit-Package -destination 'platform=macOS' -skipPackagePluginValidation -quiet
 
   epub:
     name: StoryArcEpub — build and test
