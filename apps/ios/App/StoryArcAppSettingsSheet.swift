@@ -33,6 +33,7 @@ extension StoryArcApp {
             onAddCatalogue: { settingsAddingSource = .catalogue },
             onAddKavita: { settingsAddingSource = .kavita },
             onAddShare: { settingsAddingSource = .share },
+            onAddRepositories: { settingsAddingSource = .repositories },
             onReorderSource: { library.move($0, to: $1) },
             onSourceAction: { await perform($1, on: $0) },
             // Read from the store rather than from a browser's acquisition: the
