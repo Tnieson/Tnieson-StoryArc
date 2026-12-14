@@ -55,13 +55,15 @@ struct AidokuSourceBrowserView: View {
                 }
             }
             if hasMore {
-                Button("Load more") { Task { await search(nextPage: true) } }
+                Button { Task { await search(nextPage: true) } } label: {
+                    Text("source.repositories.loadMore", bundle: .module)
+                }
                     .frame(maxWidth: .infinity)
             }
             if loading { ProgressView().frame(maxWidth: .infinity) }
         }
         .navigationTitle(source.name)
-        .searchable(text: $query, prompt: "Search \(source.name)")
+        .searchable(text: $query, prompt: Text("source.repositories.search.prompt \(source.name)", bundle: .module))
         .onSubmit(of: .search) { Task { await search() } }
         .task { await search() }
     }
@@ -108,19 +110,23 @@ private struct AidokuMangaDetailView: View {
             if let description = details?.description ?? manga.description, !description.isEmpty {
                 Text(description).font(.callout).foregroundStyle(.secondary)
             }
-            if loading { ProgressView("Loading chapters…") }
+            if loading { ProgressView { Text("source.repositories.chapters.loading", bundle: .module) } }
             if let errorMessage {
                 Text(errorMessage).foregroundStyle(.red)
             }
             if imported {
-                Label("Chapter added to your StoryArc library", systemImage: "checkmark.circle.fill")
+                Label("source.repositories.chapter.added", systemImage: "checkmark.circle.fill", bundle: .module)
                     .foregroundStyle(.green)
             }
-            Section("Chapters") {
+            Section {
                 ForEach(chapters) { chapter in
                     HStack {
                         VStack(alignment: .leading, spacing: 3) {
-                            Text(chapter.title?.isEmpty == false ? chapter.title! : "Chapter \(chapter.chapterNumber.map { String($0) } ?? chapter.key)")
+                            if let title = chapter.title, !title.isEmpty {
+                                Text(title)
+                            } else {
+                                Text("source.repositories.chapter.number \(chapter.chapterNumber.map { String($0) } ?? chapter.key)", bundle: .module)
+                            }
                             if let date = chapter.dateUploaded {
                                 Text(date.formatted(date: .abbreviated, time: .omitted))
                                     .font(.caption)
@@ -137,6 +143,8 @@ private struct AidokuMangaDetailView: View {
                         }
                     }
                 }
+            } header: {
+                Text("source.repositories.chapters", bundle: .module)
             }
         }
         .navigationTitle(manga.title)
@@ -237,11 +245,11 @@ private enum SourceImportError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .requiresPageProcessing:
-            "This source requires custom page processing that is not yet supported by StoryArc's import bridge."
-        case .noPages: "The source returned no pages for this chapter."
-        case .unsupportedPage: "This chapter contains a page type that StoryArc cannot import yet."
-        case .invalidPageArchive: "A page archive was missing or invalid."
-        case let .pageDownloadFailed(number): "Page \(number) could not be downloaded."
+            String(localized: "source.repositories.error.pageProcessing", bundle: .module)
+        case .noPages: String(localized: "source.repositories.error.noPages", bundle: .module)
+        case .unsupportedPage: String(localized: "source.repositories.error.unsupportedPage", bundle: .module)
+        case .invalidPageArchive: String(localized: "source.repositories.error.invalidArchive", bundle: .module)
+        case let .pageDownloadFailed(number): String(localized: "source.repositories.error.pageDownload \(number)", bundle: .module)
         }
     }
 }
