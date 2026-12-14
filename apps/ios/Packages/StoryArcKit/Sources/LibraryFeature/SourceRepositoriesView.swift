@@ -142,7 +142,13 @@ public struct SourceRepositoriesView: View {
                 Text(item.name)
                     .font(.body)
                 if item.resolvedLanguages.isEmpty {
-                    Text(String(localized: "source.repositories.languages.multiple", bundle: .module.inChosenLanguage, locale: .storyArc))
+                    Text(
+                        String(
+                            localized: "source.repositories.languages.multiple",
+                            bundle: .module.inChosenLanguage,
+                            locale: .storyArc
+                        )
+                    )
                 } else {
                     Text(item.resolvedLanguages.joined(separator: ", "))
                 }
