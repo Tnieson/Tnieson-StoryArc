@@ -56,14 +56,14 @@ struct AidokuSourceBrowserView: View {
             }
             if hasMore {
                 Button { Task { await search(nextPage: true) } } label: {
-                    Text("source.repositories.loadMore", bundle: .module)
+                    Text("source.repositories.loadMore", bundle: .module.inChosenLanguage, locale: .storyArc)
                 }
                     .frame(maxWidth: .infinity)
             }
             if loading { ProgressView().frame(maxWidth: .infinity) }
         }
         .navigationTitle(source.name)
-        .searchable(text: $query, prompt: Text("source.repositories.search", bundle: .module))
+        .searchable(text: $query, prompt: Text("source.repositories.search", bundle: .module.inChosenLanguage, locale: .storyArc))
         .onSubmit(of: .search) { Task { await search() } }
         .task { await search() }
     }
@@ -110,13 +110,13 @@ private struct AidokuMangaDetailView: View {
             if let description = details?.description ?? manga.description, !description.isEmpty {
                 Text(description).font(.callout).foregroundStyle(.secondary)
             }
-            if loading { ProgressView { Text("source.repositories.chapters.loading", bundle: .module) } }
+            if loading { ProgressView { Text("source.repositories.chapters.loading", bundle: .module.inChosenLanguage, locale: .storyArc) } }
             if let errorMessage {
                 Text(errorMessage).foregroundStyle(.red)
             }
             if imported {
                 Label {
-                    Text("source.repositories.chapter.added", bundle: .module)
+                    Text("source.repositories.chapter.added", bundle: .module.inChosenLanguage, locale: .storyArc)
                 } icon: {
                     Image(systemName: "checkmark.circle.fill")
                 }
@@ -130,7 +130,7 @@ private struct AidokuMangaDetailView: View {
                                 Text(title)
                             } else {
                                 HStack(spacing: 4) {
-                                    Text("source.repositories.chapter", bundle: .module)
+                                    Text("source.repositories.chapter", bundle: .module.inChosenLanguage, locale: .storyArc)
                                     Text(chapter.chapterNumber.map { String($0) } ?? chapter.key)
                                 }
                             }
@@ -145,7 +145,7 @@ private struct AidokuMangaDetailView: View {
                             ProgressView()
                         } else {
                             Button { Task { await download(chapter) } } label: {
-                                Text("source.repositories.download", bundle: .module)
+                                Text("source.repositories.download", bundle: .module.inChosenLanguage, locale: .storyArc)
                             }
                                 .buttonStyle(.bordered)
                                 .controlSize(.small)
@@ -153,7 +153,7 @@ private struct AidokuMangaDetailView: View {
                     }
                 }
             } header: {
-                Text("source.repositories.chapters", bundle: .module)
+                Text("source.repositories.chapters", bundle: .module.inChosenLanguage, locale: .storyArc)
             }
         }
         .navigationTitle(manga.title)
@@ -254,12 +254,12 @@ private enum SourceImportError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .requiresPageProcessing:
-            String(localized: "source.repositories.error.pageProcessing", bundle: .module)
-        case .noPages: String(localized: "source.repositories.error.noPages", bundle: .module)
-        case .unsupportedPage: String(localized: "source.repositories.error.unsupportedPage", bundle: .module)
-        case .invalidPageArchive: String(localized: "source.repositories.error.invalidArchive", bundle: .module)
-        case .pageDownloadFailed: String(localized: "source.repositories.error.pageDownload", bundle: .module)
-        case .storyArcImportFailed: String(localized: "source.repositories.error.importFailed", bundle: .module)
+            String(localized: "source.repositories.error.pageProcessing", bundle: .module.inChosenLanguage, locale: .storyArc)
+        case .noPages: String(localized: "source.repositories.error.noPages", bundle: .module.inChosenLanguage, locale: .storyArc)
+        case .unsupportedPage: String(localized: "source.repositories.error.unsupportedPage", bundle: .module.inChosenLanguage, locale: .storyArc)
+        case .invalidPageArchive: String(localized: "source.repositories.error.invalidArchive", bundle: .module.inChosenLanguage, locale: .storyArc)
+        case .pageDownloadFailed: String(localized: "source.repositories.error.pageDownload", bundle: .module.inChosenLanguage, locale: .storyArc)
+        case .storyArcImportFailed: String(localized: "source.repositories.error.importFailed", bundle: .module.inChosenLanguage, locale: .storyArc)
         }
     }
 }
