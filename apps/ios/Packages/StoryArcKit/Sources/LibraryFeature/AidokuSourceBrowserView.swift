@@ -63,7 +63,6 @@ struct AidokuSourceBrowserView: View {
             if loading { ProgressView().frame(maxWidth: .infinity) }
         }
         .navigationTitle(source.name)
-        // swiftlint:disable:next line_length
         .searchable(text: $query, prompt: Text("source.repositories.search", bundle: .module.inChosenLanguage))
         .onSubmit(of: .search) { Task { await search() } }
         .task { await search() }
@@ -135,7 +134,6 @@ private struct AidokuMangaDetailView: View {
                                 Text(title)
                             } else {
                                 HStack(spacing: 4) {
-                                    // swiftlint:disable:next line_length
                                     Text("source.repositories.chapter", bundle: .module.inChosenLanguage)
                                     Text(chapter.chapterNumber.map { String($0) } ?? chapter.key)
                                 }
@@ -151,7 +149,6 @@ private struct AidokuMangaDetailView: View {
                             ProgressView()
                         } else {
                             Button { Task { await download(chapter) } } label: {
-                                // swiftlint:disable:next line_length
                                 Text("source.repositories.download", bundle: .module.inChosenLanguage)
                             }
                                 .buttonStyle(.bordered)
@@ -300,7 +297,6 @@ private enum SourceImportError: LocalizedError {
 
     var errorDescription: String? {
         switch self {
-        // swiftlint:disable:next line_length
         case .noPages: String(localized: "source.repositories.error.noPages", bundle: .module.inChosenLanguage)
         // swiftlint:disable:next line_length
         case .unsupportedPage: String(localized: "source.repositories.error.unsupportedPage", bundle: .module.inChosenLanguage)
