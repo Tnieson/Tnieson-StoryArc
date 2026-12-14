@@ -153,6 +153,6 @@ enum ImportableTypes {
         // so it is asked for by the extension it actually opens, the one fact unlikely to
         // change under this code.
         let m4b = UTType(filenameExtension: "m4b").map { [$0] } ?? []
-        return declared + [.epub, .pdf, .mpeg4Audio, .mp3, .audio] + m4b
+        return declared + [.epub, .pdf, .mpeg4Audio, .mp3, .audio, .data] + m4b
     }()
 }
