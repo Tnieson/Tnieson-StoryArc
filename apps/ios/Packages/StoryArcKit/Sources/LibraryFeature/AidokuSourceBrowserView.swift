@@ -1,9 +1,8 @@
 import Foundation
 import SwiftUI
 import AidokuRunner
-import ZIPFoundation
+import ReadiumZIPFoundation
 
-// swiftlint:disable line_length
 
 /// Search and browse one installed Aidoku source.
 struct AidokuSourceBrowserView: View {
@@ -65,6 +64,7 @@ struct AidokuSourceBrowserView: View {
             if loading { ProgressView().frame(maxWidth: .infinity) }
         }
         .navigationTitle(source.name)
+        // swiftlint:disable:next line_length
         .searchable(text: $query, prompt: Text("source.repositories.search", bundle: .module.inChosenLanguage, locale: .storyArc))
         .onSubmit(of: .search) { Task { await search() } }
         .task { await search() }
@@ -112,6 +112,7 @@ private struct AidokuMangaDetailView: View {
             if let description = details?.description ?? manga.description, !description.isEmpty {
                 Text(description).font(.callout).foregroundStyle(.secondary)
             }
+            // swiftlint:disable:next line_length
             if loading { ProgressView { Text("source.repositories.chapters.loading", bundle: .module.inChosenLanguage, locale: .storyArc) } }
             if let errorMessage {
                 Text(errorMessage).foregroundStyle(.red)
@@ -132,6 +133,7 @@ private struct AidokuMangaDetailView: View {
                                 Text(title)
                             } else {
                                 HStack(spacing: 4) {
+                                    // swiftlint:disable:next line_length
                                     Text("source.repositories.chapter", bundle: .module.inChosenLanguage, locale: .storyArc)
                                     Text(chapter.chapterNumber.map { String($0) } ?? chapter.key)
                                 }
@@ -147,6 +149,7 @@ private struct AidokuMangaDetailView: View {
                             ProgressView()
                         } else {
                             Button { Task { await download(chapter) } } label: {
+                                // swiftlint:disable:next line_length
                                 Text("source.repositories.download", bundle: .module.inChosenLanguage, locale: .storyArc)
                             }
                                 .buttonStyle(.bordered)
@@ -172,7 +175,8 @@ private struct AidokuMangaDetailView: View {
     }
 
     // The page pipeline coordinates multiple Aidoku page representations and the existing importer.
-    // swiftlint:disable cyclomatic_complexity function_body_length
+    // This orchestration intentionally handles each Aidoku page representation in one pass.
+    // swiftlint:disable:next cyclomatic_complexity function_body_length
     private func download(_ chapter: AidokuRunner.Chapter) async {
         guard !downloading.contains(chapter.key) else { return }
         downloading.insert(chapter.key)
@@ -211,6 +215,7 @@ private struct AidokuMangaDetailView: View {
                         defer {
                             Task { try? await source.runner.remove(value: imageReference) }
                         }
+                        // swiftlint:disable:next line_length
                         let responseHeaders = httpResponse.allHeaderFields.reduce(into: [String: String]()) { headers, field in
                             guard let key = field.key as? String else { return }
                             headers[key] = String(describing: field.value)
@@ -254,6 +259,7 @@ private struct AidokuMangaDetailView: View {
             }
 
             let cbz = FileManager.default.temporaryDirectory
+                // swiftlint:disable:next line_length
                 .appendingPathComponent("\(safeFilename(manga.title)) - \(safeFilename(chapter.title ?? "Chapter")).cbz")
             try? FileManager.default.removeItem(at: cbz)
             try FileManager.default.zipItem(
@@ -285,15 +291,22 @@ private struct AidokuMangaDetailView: View {
 }
 
 private enum SourceImportError: LocalizedError {
+    // swiftlint:disable:next line_length
     case noPages, unsupportedPage, invalidPageArchive, pageDownloadFailed(Int), pageProcessingFailed, storyArcImportFailed
 
     var errorDescription: String? {
         switch self {
+        // swiftlint:disable:next line_length
         case .noPages: String(localized: "source.repositories.error.noPages", bundle: .module.inChosenLanguage, locale: .storyArc)
+        // swiftlint:disable:next line_length
         case .unsupportedPage: String(localized: "source.repositories.error.unsupportedPage", bundle: .module.inChosenLanguage, locale: .storyArc)
+        // swiftlint:disable:next line_length
         case .invalidPageArchive: String(localized: "source.repositories.error.invalidArchive", bundle: .module.inChosenLanguage, locale: .storyArc)
+        // swiftlint:disable:next line_length
         case .pageDownloadFailed: String(localized: "source.repositories.error.pageDownload", bundle: .module.inChosenLanguage, locale: .storyArc)
+        // swiftlint:disable:next line_length
         case .pageProcessingFailed: String(localized: "source.repositories.error.pageProcessing", bundle: .module.inChosenLanguage, locale: .storyArc)
+        // swiftlint:disable:next line_length
         case .storyArcImportFailed: String(localized: "source.repositories.error.importFailed", bundle: .module.inChosenLanguage, locale: .storyArc)
         }
     }
