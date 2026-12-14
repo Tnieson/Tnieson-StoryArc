@@ -39,7 +39,24 @@ jobs:
         run: xcodegen generate
 
       - name: Install Metal Toolchain
-        run: xcodebuild -downloadComponent MetalToolchain
+        shell: bash
+        run: |
+          # Export first, then import explicitly. On macOS 26 runners the direct
+          # download can report success while the toolchain disk image remains busy
+          # and the metal compiler is still unavailable to xcodebuild.
+          EXPORT_DIR="$RUNNER_TEMP/MetalToolchain"
+          mkdir -p "$EXPORT_DIR"
+          xcodebuild -downloadComponent metalToolchain -exportPath "$EXPORT_DIR"
+          BUNDLE="$(find "$EXPORT_DIR" -maxdepth 2 -type d -name '*.exportedBundle' -print -quit)"
+          if [ -z "$BUNDLE" ]; then
+            echo "::error::Metal Toolchain export did not produce an exportedBundle."
+            find "$EXPORT_DIR" -maxdepth 3 -print
+            exit 1
+          fi
+          xcodebuild -importComponent metalToolchain -importPath "$BUNDLE"
+          METAL_COMPILER="$(xcrun --find metal)"
+          test -x "$METAL_COMPILER"
+          echo "Metal compiler installed: $METAL_COMPILER"
 
       - name: Archive for a physical iPhone
         run: |
