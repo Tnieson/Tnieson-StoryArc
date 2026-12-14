@@ -14,7 +14,7 @@ struct AddSourceButton: View {
     let onAddCatalogue: () -> Void
     let onAddKavita: () -> Void
     let onAddShare: () -> Void
-    let onAddRepositories: () -> Void
+    var onAddRepositories: () -> Void = {}
 
     var body: some View {
         Menu {
