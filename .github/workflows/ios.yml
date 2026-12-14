@@ -1,15 +1,8 @@
 name: iOS
 
 on:
-  # iOS simulator commands live in package.json; changes to those commands must
-  # rerun this workflow so the iPhone build and test destinations stay in sync.
-  push:
-    branches: [main]
-    paths: ['apps/ios/**', 'packages/**', 'third_party/**', '.github/workflows/ios.yml', '.swiftlint.yml', 'package.json']
-  pull_request:
-    paths: ['apps/ios/**', 'packages/**', 'third_party/**', '.github/workflows/ios.yml', '.swiftlint.yml']
-  # A run on any branch without a pull request: `gh workflow run ios.yml --ref <branch>`. How a
-  # flaky UI test is proved fixed, by several runs of one commit side by side.
+  # Keep simulator/device validation out of routine pushes and PRs.
+  # The active development lane is the Signulous IPA workflow.
   workflow_dispatch:
 
 # Read-only token: these jobs build and test, and write nothing back to the repository.
