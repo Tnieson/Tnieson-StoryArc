@@ -27,19 +27,19 @@ struct RepositorySource: Codable, Hashable, Identifiable, Sendable {
         case altNames, baseURL, minAppVersion, maxAppVersion, lang, nsfw, file, icon
     }
 
-    var resolvedDownloadURL: URL? {
-        guard let repositoryURL else { return nil }
-        if let downloadURL { return URL(string: downloadURL, relativeTo: repositoryURL)?.absoluteURL }
-        if let file { return URL(string: file, relativeTo: repositoryURL)?.absoluteURL }
-        return nil
+    private func resolve(_ path: String?) -> URL? {
+        guard let path, let repositoryURL else { return nil }
+        if let absolute = URL(string: path), absolute.scheme != nil { return absolute }
+        // Repository URLs must be treated as directories. Some URL constructors drop the
+        // trailing slash, which makes relative package paths resolve beside the repository.
+        let baseString = repositoryURL.absoluteString.hasSuffix("/")
+            ? repositoryURL.absoluteString : repositoryURL.absoluteString + "/"
+        guard let base = URL(string: baseString) else { return nil }
+        return URL(string: path, relativeTo: base)?.absoluteURL
     }
 
-    var resolvedIconURL: URL? {
-        guard let repositoryURL else { return nil }
-        if let iconURL { return URL(string: iconURL, relativeTo: repositoryURL)?.absoluteURL }
-        if let icon { return URL(string: icon, relativeTo: repositoryURL)?.absoluteURL }
-        return nil
-    }
+    var resolvedDownloadURL: URL? { resolve(downloadURL ?? file) }
+    var resolvedIconURL: URL? { resolve(iconURL ?? icon) }
 
     var resolvedLanguages: [String] { languages ?? lang.map { [$0] } ?? [] }
     var resolvedRating: SourceContentRating {
