@@ -126,8 +126,14 @@ final class QuickActionSceneDelegate: NSObject, UIWindowSceneDelegate {
         willConnectTo session: UISceneSession,
         options connectionOptions: UIScene.ConnectionOptions
     ) {
-        guard let item = connectionOptions.shortcutItem else { return }
-        QuickActionInbox.shared.receive(item)
+        if let item = connectionOptions.shortcutItem {
+            QuickActionInbox.shared.receive(item)
+        }
+        // File URLs arrive at the scene delegate before SwiftUI's onOpenURL handler.
+        // This custom delegate must route document handoffs explicitly, including cold launches.
+        for context in connectionOptions.urlContexts where context.url.isFileURL {
+            OpenedFileInbox.shared.receive(context.url)
+        }
     }
 
     func windowScene(
@@ -136,5 +142,31 @@ final class QuickActionSceneDelegate: NSObject, UIWindowSceneDelegate {
         completionHandler: @escaping (Bool) -> Void
     ) {
         completionHandler(QuickActionInbox.shared.receive(shortcutItem))
+    }
+
+    /// Files app and share-sheet document handoffs while this scene already exists.
+    func scene(_ scene: UIScene, openURLContexts URLContexts: Set<UIOpenURLContext>) {
+        for context in URLContexts where context.url.isFileURL {
+            OpenedFileInbox.shared.receive(context.url)
+        }
+    }
+}
+
+/// File URLs delivered by UIKit's scene delegate, waiting for the SwiftUI app to open them.
+@MainActor
+@Observable
+final class OpenedFileInbox {
+    static let shared = OpenedFileInbox()
+
+    private(set) var pendingURL: URL?
+
+    private init() {}
+
+    func receive(_ url: URL) {
+        pendingURL = url
+    }
+
+    func clear() {
+        pendingURL = nil
     }
 }
