@@ -1,0 +1,233 @@
+import Foundation
+import SwiftUI
+import AidokuRunner
+import ZIPFoundation
+
+/// Search and browse one installed Aidoku source.
+struct AidokuSourceBrowserView: View {
+    let source: AidokuRunner.Source
+    let model: LibraryModel
+
+    @State private var query = ""
+    @State private var results: [AidokuRunner.Manga] = []
+    @State private var loading = false
+    @State private var errorMessage: String?
+    @State private var page = 1
+    @State private var hasMore = false
+
+    var body: some View {
+        List {
+            if let errorMessage {
+                Section {
+                    Label(errorMessage, systemImage: "exclamationmark.triangle")
+                        .foregroundStyle(.red)
+                }
+            }
+            ForEach(results, id: \.key) { manga in
+                NavigationLink {
+                    AidokuMangaDetailView(source: source, manga: manga, model: model)
+                } label: {
+                    HStack(spacing: 12) {
+                        AsyncImage(url: manga.cover.flatMap(URL.init(string:))) { image in
+                            image.resizable().scaledToFill()
+                        } placeholder: {
+                            Image(systemName: "book.closed")
+                                .foregroundStyle(.secondary)
+                        }
+                        .frame(width: 58, height: 78)
+                        .clipShape(RoundedRectangle(cornerRadius: 6))
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text(manga.title).font(.headline)
+                            if let authors = manga.authors, !authors.isEmpty {
+                                Text(authors.joined(separator: ", "))
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                            }
+                            if let description = manga.description, !description.isEmpty {
+                                Text(description)
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                                    .lineLimit(2)
+                            }
+                        }
+                    }
+                    .padding(.vertical, 3)
+                }
+            }
+            if hasMore {
+                Button("Load more") { Task { await search(nextPage: true) } }
+                    .frame(maxWidth: .infinity)
+            }
+            if loading { ProgressView().frame(maxWidth: .infinity) }
+        }
+        .navigationTitle(source.name)
+        .searchable(text: $query, prompt: "Search \(source.name)")
+        .onSubmit(of: .search) { Task { await search() } }
+        .task { await search() }
+    }
+
+    private func search(nextPage: Bool = false) async {
+        guard !loading else { return }
+        loading = true
+        errorMessage = nil
+        let requestedPage = nextPage ? page + 1 : 1
+        do {
+            let response = try await source.getSearchMangaList(
+                query: query.isEmpty ? nil : query,
+                page: requestedPage,
+                filters: []
+            )
+            if nextPage { results.append(contentsOf: response.entries) }
+            else { results = response.entries }
+            page = requestedPage
+            hasMore = response.hasNextPage
+        } catch {
+            errorMessage = error.localizedDescription
+        }
+        loading = false
+    }
+}
+
+/// Presents a source's chapters and imports a downloaded chapter as a CBZ, so the existing
+/// StoryArc publication index and reader remain the only reading path.
+private struct AidokuMangaDetailView: View {
+    let source: AidokuRunner.Source
+    let manga: AidokuRunner.Manga
+    let model: LibraryModel
+
+    @State private var details: AidokuRunner.Manga?
+    @State private var loading = false
+    @State private var downloading: Set<String> = []
+    @State private var errorMessage: String?
+    @State private var imported = false
+
+    private var chapters: [AidokuRunner.Chapter] { details?.chapters ?? manga.chapters ?? [] }
+
+    var body: some View {
+        List {
+            if let description = details?.description ?? manga.description, !description.isEmpty {
+                Text(description).font(.callout).foregroundStyle(.secondary)
+            }
+            if loading { ProgressView("Loading chapters…") }
+            if let errorMessage {
+                Text(errorMessage).foregroundStyle(.red)
+            }
+            if imported {
+                Label("Chapter added to your StoryArc library", systemImage: "checkmark.circle.fill")
+                    .foregroundStyle(.green)
+            }
+            Section("Chapters") {
+                ForEach(chapters) { chapter in
+                    HStack {
+                        VStack(alignment: .leading, spacing: 3) {
+                            Text(chapter.title?.isEmpty == false ? chapter.title! : "Chapter \(chapter.chapterNumber.map { String($0) } ?? chapter.key)")
+                            if let date = chapter.dateUploaded {
+                                Text(date.formatted(date: .abbreviated, time: .omitted))
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                            }
+                        }
+                        Spacer()
+                        if downloading.contains(chapter.key) {
+                            ProgressView()
+                        } else {
+                            Button("Download") { Task { await download(chapter) } }
+                                .buttonStyle(.bordered)
+                                .controlSize(.small)
+                        }
+                    }
+                }
+            }
+        }
+        .navigationTitle(manga.title)
+        .task {
+            guard details == nil else { return }
+            loading = true
+            do {
+                details = try await source.getMangaUpdate(manga: manga, needsDetails: true, needsChapters: true)
+            } catch {
+                errorMessage = error.localizedDescription
+            }
+            loading = false
+        }
+    }
+
+    private func download(_ chapter: AidokuRunner.Chapter) async {
+        guard !downloading.contains(chapter.key) else { return }
+        downloading.insert(chapter.key)
+        errorMessage = nil
+        defer { downloading.remove(chapter.key) }
+        do {
+            guard !source.features.processesPages else {
+                throw SourceImportError.requiresPageProcessing
+            }
+            let pages = try await source.getPageList(manga: details ?? manga, chapter: chapter)
+            guard !pages.isEmpty else { throw SourceImportError.noPages }
+
+            let work = FileManager.default.temporaryDirectory
+                .appendingPathComponent("StoryArc-Aidoku-\(UUID().uuidString)", isDirectory: true)
+            try FileManager.default.createDirectory(at: work, withIntermediateDirectories: true)
+            defer { try? FileManager.default.removeItem(at: work) }
+
+            for (index, page) in pages.enumerated() {
+                let destination = work.appendingPathComponent(String(format: "%04d", index + 1) + ".jpg")
+                switch page.content {
+                case let .url(url, context):
+                    let request: URLRequest
+                    if source.features.providesImageRequests {
+                        request = try await source.getImageRequest(url: url.absoluteString, context: context)
+                    } else {
+                        request = URLRequest(url: url)
+                    }
+                    let (data, response) = try await URLSession.shared.data(for: request)
+                    guard (response as? HTTPURLResponse)?.statusCode ?? 200 < 400, !data.isEmpty else {
+                        throw SourceImportError.pageDownloadFailed(index + 1)
+                    }
+                    try data.write(to: destination, options: .atomic)
+                case let .zipFile(url, filePath):
+                    let (archiveURL, _) = try await URLSession.shared.download(from: url)
+                    guard let archive = Archive(url: archiveURL, accessMode: .read),
+                          let entry = archive[filePath] else { throw SourceImportError.invalidPageArchive }
+                    try archive.extract(entry, to: destination)
+                case .text, .image:
+                    throw SourceImportError.unsupportedPage
+                }
+            }
+
+            let cbz = FileManager.default.temporaryDirectory
+                .appendingPathComponent("\(safeFilename(manga.title)) - \(safeFilename(chapter.title ?? "Chapter")).cbz")
+            try? FileManager.default.removeItem(at: cbz)
+            try FileManager.default.zipItem(
+                at: work,
+                to: cbz,
+                shouldKeepParent: false,
+                compressionMethod: .deflate
+            )
+            await model.importFile(cbz)
+            try? FileManager.default.removeItem(at: cbz)
+            imported = true
+        } catch {
+            errorMessage = error.localizedDescription
+        }
+    }
+
+    private func safeFilename(_ value: String) -> String {
+        let safe = value.replacingOccurrences(of: "[^A-Za-z0-9 ._-]", with: "_", options: .regularExpression)
+        return String(safe.prefix(80))
+    }
+}
+
+private enum SourceImportError: LocalizedError {
+    case requiresPageProcessing, noPages, unsupportedPage, invalidPageArchive, pageDownloadFailed(Int)
+
+    var errorDescription: String? {
+        switch self {
+        case .requiresPageProcessing:
+            "This source requires custom page processing that is not yet supported by StoryArc's import bridge."
+        case .noPages: "The source returned no pages for this chapter."
+        case .unsupportedPage: "This chapter contains a page type that StoryArc cannot import yet."
+        case .invalidPageArchive: "A page archive was missing or invalid."
+        case let .pageDownloadFailed(number): "Page \(number) could not be downloaded."
+        }
+    }
+}
