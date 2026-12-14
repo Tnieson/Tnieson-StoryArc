@@ -27,7 +27,7 @@ struct AddSourceButton: View {
             item(.kavitaServer, onAddKavita)
             item(.networkShare, onAddShare)
             Button(action: onAddRepositories) {
-                Text("Source repositories")
+                Text("sources.add.repositories", bundle: .module)
                 Image(systemName: "shippingbox")
             }
         } label: {
