@@ -5,6 +5,8 @@ name: iOS — Signulous IPA
 # provisioned Apple App Group and is not needed for the main reading app.
 on:
   workflow_dispatch:
+  pull_request:
+    paths: ['.github/workflows/ios-signulous.yml', 'apps/ios/**']
   push:
     branches: [main]
     paths: ['.github/workflows/ios-signulous.yml', 'apps/ios/**']
@@ -17,12 +19,12 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  DEVELOPER_DIR: /Applications/Xcode_27.1.app/Contents/Developer
+  DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
 
 jobs:
   ipa:
     name: Build unsigned device IPA
-    runs-on: xcode-27
+    runs-on: macos-26-intel
     steps:
       - uses: actions/checkout@v5
 
