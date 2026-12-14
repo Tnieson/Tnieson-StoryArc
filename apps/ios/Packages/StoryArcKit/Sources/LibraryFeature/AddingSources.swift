@@ -68,6 +68,7 @@ private struct AddingSources: ViewModifier {
             case .catalogue: CatalogueSheet(connection: catalogue) { added($0) }
             case .kavita: KavitaSheet(connection: kavita) { added($0) }
             case .share: SmbSheet(connection: smb) { added($0) }
+            case .repositories: NavigationStack { SourceRepositoriesView() }
             }
         }
     }
