@@ -129,62 +129,72 @@ public struct SourceRepositoriesView: View {
     @ViewBuilder
     private func sourceRow(_ item: RepositorySource) -> some View {
         HStack(spacing: 12) {
-            AsyncImage(url: item.resolvedIconURL) { image in
-                image.resizable().scaledToFit()
-            } placeholder: {
-                Image(systemName: "puzzlepiece.extension")
-                    .foregroundStyle(.secondary)
-            }
-            .frame(width: 42, height: 42)
-            .clipShape(RoundedRectangle(cornerRadius: 8))
-
-            VStack(alignment: .leading, spacing: 3) {
-                Text(item.name)
-                    .font(.body)
-                if item.resolvedLanguages.isEmpty {
-                    Text(
-                        String(
-                            localized: "source.repositories.languages.multiple",
-                            bundle: .module.inChosenLanguage,
-                            locale: .storyArc
-                        )
-                    )
-                } else {
-                    Text(item.resolvedLanguages.joined(separator: ", "))
-                }
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                HStack(spacing: 4) {
-                    // swiftlint:disable:next line_length
-                    Text(String(localized: "source.repositories.version \(item.version) \(item.id)", bundle: .module.inChosenLanguage, locale: .storyArc))
-                }
-                    .font(.caption2)
-                    .foregroundStyle(.tertiary)
-            }
+            sourceIcon(item)
+            sourceMetadata(item)
             Spacer(minLength: 8)
-            if manager.installing.contains(item.id) {
-                ProgressView()
-            } else if let source = manager.installedSources[item.id] {
-                NavigationLink {
-                    AidokuSourceBrowserView(source: source, model: model)
-                } label: {
-                    Image(systemName: "magnifyingglass")
-                }
-                .buttonStyle(.bordered)
-                Button { install(item) } label: {
-                    Text("source.repositories.update", bundle: .module)
-                }
-                    .buttonStyle(.bordered)
-                    .controlSize(.small)
-            } else {
-                Button { install(item) } label: {
-                    Text("source.repositories.get", bundle: .module)
-                }
-                    .buttonStyle(.borderedProminent)
-                    .controlSize(.small)
-            }
+            sourceControls(item)
         }
         .padding(.vertical, 3)
+    }
+
+    private func sourceIcon(_ item: RepositorySource) -> some View {
+        AsyncImage(url: item.resolvedIconURL) { image in
+            image.resizable().scaledToFit()
+        } placeholder: {
+            Image(systemName: "puzzlepiece.extension")
+                .foregroundStyle(.secondary)
+        }
+        .frame(width: 42, height: 42)
+        .clipShape(RoundedRectangle(cornerRadius: 8))
+    }
+
+    private func sourceMetadata(_ item: RepositorySource) -> some View {
+        VStack(alignment: .leading, spacing: 3) {
+            Text(item.name)
+                .font(.body)
+            if item.resolvedLanguages.isEmpty {
+                Text(
+                    String(
+                        localized: "source.repositories.languages.multiple",
+                        bundle: .module.inChosenLanguage,
+                        locale: .storyArc
+                    )
+                )
+            } else {
+                Text(item.resolvedLanguages.joined(separator: ", "))
+            }
+            .font(.caption)
+            .foregroundStyle(.secondary)
+            // swiftlint:disable:next line_length
+            Text(String(localized: "source.repositories.version \(item.version) \(item.id)", bundle: .module.inChosenLanguage, locale: .storyArc))
+                .font(.caption2)
+                .foregroundStyle(.tertiary)
+        }
+    }
+
+    @ViewBuilder
+    private func sourceControls(_ item: RepositorySource) -> some View {
+        if manager.installing.contains(item.id) {
+            ProgressView()
+        } else if let source = manager.installedSources[item.id] {
+            NavigationLink {
+                AidokuSourceBrowserView(source: source, model: model)
+            } label: {
+                Image(systemName: "magnifyingglass")
+            }
+            .buttonStyle(.bordered)
+            Button { install(item) } label: {
+                Text("source.repositories.update", bundle: .module)
+            }
+            .buttonStyle(.bordered)
+            .controlSize(.small)
+        } else {
+            Button { install(item) } label: {
+                Text("source.repositories.get", bundle: .module)
+            }
+            .buttonStyle(.borderedProminent)
+            .controlSize(.small)
+        }
     }
 
     private func install(_ item: RepositorySource) {
