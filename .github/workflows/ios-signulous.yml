@@ -38,6 +38,9 @@ jobs:
         working-directory: apps/ios
         run: xcodegen generate
 
+      - name: Install Metal Toolchain
+        run: xcodebuild -downloadComponent MetalToolchain
+
       - name: Archive for a physical iPhone
         run: |
           xcodebuild \
