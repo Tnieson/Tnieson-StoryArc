@@ -170,9 +170,12 @@ private struct AidokuMangaDetailView: View {
             defer { try? FileManager.default.removeItem(at: work) }
 
             for (index, page) in pages.enumerated() {
-                let destination = work.appendingPathComponent(String(format: "%04d", index + 1) + ".jpg")
+                let fallbackName = String(format: "%04d", index + 1)
+                let destination: URL
                 switch page.content {
                 case let .url(url, context):
+                    let ext = url.pathExtension.isEmpty ? "jpg" : url.pathExtension
+                    destination = work.appendingPathComponent(fallbackName + "." + ext)
                     let request: URLRequest
                     if source.features.providesImageRequests {
                         request = try await source.getImageRequest(url: url.absoluteString, context: context)
@@ -185,6 +188,9 @@ private struct AidokuMangaDetailView: View {
                     }
                     try data.write(to: destination, options: .atomic)
                 case let .zipFile(url, filePath):
+                    let ext = URL(fileURLWithPath: filePath).pathExtension.isEmpty
+                        ? "jpg" : URL(fileURLWithPath: filePath).pathExtension
+                    destination = work.appendingPathComponent(fallbackName + "." + ext)
                     let (archiveURL, _) = try await URLSession.shared.download(from: url)
                     guard let archive = Archive(url: archiveURL, accessMode: .read),
                           let entry = archive[filePath] else { throw SourceImportError.invalidPageArchive }
@@ -203,8 +209,16 @@ private struct AidokuMangaDetailView: View {
                 shouldKeepParent: false,
                 compressionMethod: .deflate
             )
+            let countBeforeImport = model.publications.count
+            model.importFailure = nil
             await model.importFile(cbz)
             try? FileManager.default.removeItem(at: cbz)
+            if model.importFailure != nil {
+                throw SourceImportError.storyArcImportFailed
+            }
+            guard model.publications.count > countBeforeImport
+                || model.publications.contains(where: { $0.displayTitle == manga.title })
+            else { throw SourceImportError.storyArcImportFailed }
             imported = true
         } catch {
             errorMessage = error.localizedDescription
@@ -218,7 +232,7 @@ private struct AidokuMangaDetailView: View {
 }
 
 private enum SourceImportError: LocalizedError {
-    case requiresPageProcessing, noPages, unsupportedPage, invalidPageArchive, pageDownloadFailed(Int)
+    case requiresPageProcessing, noPages, unsupportedPage, invalidPageArchive, pageDownloadFailed(Int), storyArcImportFailed
 
     var errorDescription: String? {
         switch self {
