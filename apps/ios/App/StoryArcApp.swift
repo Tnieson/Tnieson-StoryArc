@@ -39,6 +39,8 @@ struct StoryArcApp: App {
     let settingsStore = SettingsStore()
 
     @State var isShowingSettings = false
+    /// UIKit's custom scene delegate routes document URLs here because it owns file-open events.
+    @State var openedFileInbox = OpenedFileInbox.shared
 
     /// Which of the shell's tabs the reader is on.
     ///
@@ -264,9 +266,16 @@ struct StoryArcApp: App {
             .onOpenURL { url in
                 if let request = QuickActionRequest(widgetURL: url) {
                     QuickActionInbox.shared.receive(request)
-                } else {
+                } else if url.isFileURL {
                     Task { await openHandedOver(url) }
                 }
+            }
+            // Consume file URLs delivered directly to the custom UIKit scene delegate.
+            // initial: true also handles cold launches, where UIKit delivers the URL first.
+            .onChange(of: openedFileInbox.pendingURL, initial: true) { _, url in
+                guard let url else { return }
+                openedFileInbox.clear()
+                Task { await openHandedOver(url) }
             }
             // Closing the reader is not the only way a reader leaves it. A phone is
             // usually closed by going home, and a position that only travelled on a
