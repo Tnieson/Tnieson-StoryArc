@@ -1,6 +1,5 @@
 import SwiftUI
 
-// swiftlint:disable line_length
 
 /// Browse community repositories and install their Aidoku-compatible sources.
 public struct SourceRepositoriesView: View {
@@ -80,6 +79,7 @@ public struct SourceRepositoriesView: View {
         }
         .task { await manager.reload() }
         .alert(
+            // swiftlint:disable:next line_length
             Text(showingAddRepository ? "source.repositories.add.title" : "source.repositories.alert.title", bundle: .module),
             isPresented: Binding(
                 get: { showingAddRepository || notice != nil },
@@ -104,8 +104,11 @@ public struct SourceRepositoriesView: View {
                     let address = repositoryAddress
                     repositoryAddress = ""
                     Task {
-                        do { try await manager.addRepository(address) }
-                        catch { notice = error.localizedDescription }
+                        do {
+                            try await manager.addRepository(address)
+                        } catch {
+                            notice = error.localizedDescription
+                        }
                     }
                 } label: {
                     Text("source.repositories.add.action", bundle: .module)
@@ -147,6 +150,7 @@ public struct SourceRepositoriesView: View {
                     .font(.caption)
                     .foregroundStyle(.secondary)
                 HStack(spacing: 4) {
+                    // swiftlint:disable:next line_length
                     Text("source.repositories.version \(item.version) \(item.id)", bundle: .module.inChosenLanguage, locale: .storyArc)
                 }
                     .font(.caption2)
@@ -180,8 +184,11 @@ public struct SourceRepositoriesView: View {
 
     private func install(_ item: RepositorySource) {
         Task {
-            do { try await manager.install(item) }
-            catch { notice = error.localizedDescription }
+            do {
+                try await manager.install(item)
+            } catch {
+                notice = error.localizedDescription
+            }
         }
     }
 }
