@@ -1,9 +1,8 @@
 import Foundation
 import Observation
 import AidokuRunner
-import ZIPFoundation
+import ReadiumZIPFoundation
 
-// swiftlint:disable line_length
 
 /// Aidoku-compatible repository metadata. Runtime source execution is provided by AidokuRunner.
 public struct RepositorySource: Codable, Hashable, Identifiable, Sendable {
@@ -108,8 +107,11 @@ public final class SourceRepositoryManager {
         errorMessage = nil
         var loaded: [SourceRepository] = []
         for url in repositoryURLs {
-            do { loaded.append(try await fetchRepository(url)) }
-            catch { errorMessage = error.localizedDescription }
+            do {
+                loaded.append(try await fetchRepository(url))
+            } catch {
+                errorMessage = error.localizedDescription
+            }
         }
         repositories = loaded
         await loadInstalled()
@@ -242,6 +244,7 @@ public final class SourceRepositoryManager {
         )
         for child in children {
             var isDirectory: ObjCBool = false
+            // swiftlint:disable:next line_length
             if FileManager.default.fileExists(atPath: child.appendingPathComponent("source.json").path, isDirectory: &isDirectory),
                isDirectory.boolValue { return child }
         }
@@ -250,16 +253,24 @@ public final class SourceRepositoryManager {
 }
 
 public enum RepositoryError: LocalizedError {
+    // swiftlint:disable:next line_length
     case invalidURL, invalidRepository, invalidSourceIdentifier, missingDownload, downloadFailed, invalidArchive, missingSourceManifest
 
     public var errorDescription: String? {
         switch self {
+        // swiftlint:disable:next line_length
         case .invalidURL: String(localized: "source.repositories.error.invalidURL", bundle: .module.inChosenLanguage, locale: .storyArc)
+        // swiftlint:disable:next line_length
         case .invalidRepository: String(localized: "source.repositories.error.invalidRepository", bundle: .module.inChosenLanguage, locale: .storyArc)
+        // swiftlint:disable:next line_length
         case .invalidSourceIdentifier: String(localized: "source.repositories.error.invalidSourceIdentifier", bundle: .module.inChosenLanguage, locale: .storyArc)
+        // swiftlint:disable:next line_length
         case .missingDownload: String(localized: "source.repositories.error.missingDownload", bundle: .module.inChosenLanguage, locale: .storyArc)
+        // swiftlint:disable:next line_length
         case .downloadFailed: String(localized: "source.repositories.error.downloadFailed", bundle: .module.inChosenLanguage, locale: .storyArc)
+        // swiftlint:disable:next line_length
         case .invalidArchive: String(localized: "source.repositories.error.archiveInvalid", bundle: .module.inChosenLanguage, locale: .storyArc)
+        // swiftlint:disable:next line_length
         case .missingSourceManifest: String(localized: "source.repositories.error.missingManifest", bundle: .module.inChosenLanguage, locale: .storyArc)
         }
     }
