@@ -137,7 +137,9 @@ private struct AidokuMangaDetailView: View {
                         if downloading.contains(chapter.key) {
                             ProgressView()
                         } else {
-                            Button("Download") { Task { await download(chapter) } }
+                            Button { Task { await download(chapter) } } label: {
+                                Text("source.repositories.download", bundle: .module)
+                            }
                                 .buttonStyle(.bordered)
                                 .controlSize(.small)
                         }
