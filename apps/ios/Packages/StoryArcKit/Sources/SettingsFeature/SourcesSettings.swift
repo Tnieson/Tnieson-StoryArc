@@ -45,6 +45,7 @@ struct SourcesSettings: View {
     var onAddCatalogue: () -> Void = {}
     var onAddKavita: () -> Void = {}
     var onAddShare: () -> Void = {}
+    var onAddRepositories: () -> Void = {}
 
     /// What is on disk, so a source's own screen can say what its downloads weigh and
     /// whether there is anything there to offer to delete.
@@ -93,7 +94,8 @@ struct SourcesSettings: View {
                     onImport: onImportSource,
                     onAddCatalogue: onAddCatalogue,
                     onAddKavita: onAddKavita,
-                    onAddShare: onAddShare
+                    onAddShare: onAddShare,
+                    onAddRepositories: onAddRepositories
                 )
             }
 
@@ -348,6 +350,7 @@ struct AddSourceButton: View {
     let onAddCatalogue: () -> Void
     let onAddKavita: () -> Void
     let onAddShare: () -> Void
+    let onAddRepositories: () -> Void
 
     var body: some View {
         Menu {
@@ -359,6 +362,10 @@ struct AddSourceButton: View {
             item(.opdsCatalog, onAddCatalogue)
             item(.kavitaServer, onAddKavita)
             item(.networkShare, onAddShare)
+            Button(action: onAddRepositories) {
+                Text("Source repositories")
+                Image(systemName: "shippingbox")
+            }
         } label: {
             Text("sources.add", bundle: .module)
         }
