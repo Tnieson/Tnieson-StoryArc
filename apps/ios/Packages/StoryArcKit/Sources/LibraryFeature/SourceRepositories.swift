@@ -233,18 +233,30 @@ final class SourceRepositoryManager {
     }
 
     private static func findSourceDirectory(in staging: URL) throws -> URL {
-        if FileManager.default.fileExists(atPath: staging.appendingPathComponent("source.json").path) {
-            return staging
+        // Aidoku .aix packages commonly wrap the source bundle in Payload/, and some
+        // repository archives add another enclosing directory. Search the extracted tree
+        // rather than assuming source.json is at the root or exactly one level down.
+        let keys: [URLResourceKey] = [.isDirectoryKey, .isRegularFileKey]
+        guard let enumerator = FileManager.default.enumerator(
+            at: staging,
+            includingPropertiesForKeys: keys,
+            options: [.skipsHiddenFiles]
+        ) else {
+            throw RepositoryError.missingSourceManifest
         }
-        let children = try FileManager.default.contentsOfDirectory(
-            at: staging, includingPropertiesForKeys: [.isDirectoryKey]
-        )
-        for child in children {
-            var isDirectory: ObjCBool = false
-            // swiftlint:disable:next line_length
-            if FileManager.default.fileExists(atPath: child.appendingPathComponent("source.json").path, isDirectory: &isDirectory),
-               isDirectory.boolValue { return child }
+
+        for case let candidate as URL in enumerator where candidate.lastPathComponent == "source.json" {
+            let values = try? candidate.resourceValues(forKeys: Set(keys))
+            guard values?.isRegularFile == true else { continue }
+            let sourceDirectory = candidate.deletingLastPathComponent()
+            let manifest = sourceDirectory.appendingPathComponent("source.json")
+            let wasm = sourceDirectory.appendingPathComponent("main.wasm")
+            // A valid Aidoku source bundle needs its manifest and executable together.
+            guard FileManager.default.fileExists(atPath: manifest.path),
+                  FileManager.default.fileExists(atPath: wasm.path) else { continue }
+            return sourceDirectory
         }
+
         throw RepositoryError.missingSourceManifest
     }
 }
