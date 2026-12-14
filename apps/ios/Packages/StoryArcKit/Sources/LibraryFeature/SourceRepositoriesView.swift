@@ -16,7 +16,9 @@ public struct SourceRepositoriesView: View {
         List {
             if manager.repositories.isEmpty && !manager.loading {
                 ContentUnavailableView {
-                    Label("source.repositories.empty.title", systemImage: "shippingbox", bundle: .module)
+                    Label { Text("source.repositories.empty.title", bundle: .module) } icon: {
+                        Image(systemName: "shippingbox")
+                    }
                 } description: {
                     Text("source.repositories.empty.description", bundle: .module)
                 }
