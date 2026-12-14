@@ -3,20 +3,14 @@ import SwiftUI
 /// Browse community repositories and install their Aidoku-compatible sources.
 public struct SourceRepositoriesView: View {
     @State private var manager = SourceRepositoryManager()
+    private let model: LibraryModel
     @State private var repositoryAddress = ""
     @State private var showingAddRepository = false
     @State private var search = ""
     @State private var notice: String?
 
-    public init() {}
+    public init(model: LibraryModel) { self.model = model }
 
-    private var sources: [RepositorySource] {
-        manager.repositories.flatMap(\.sources).filter {
-            search.isEmpty || $0.name.localizedCaseInsensitiveContains(search)
-                || $0.id.localizedCaseInsensitiveContains(search)
-                || $0.resolvedLanguages.contains { $0.localizedCaseInsensitiveContains(search) }
-        }
-    }
 
     public var body: some View {
         List {
@@ -133,7 +127,13 @@ public struct SourceRepositoriesView: View {
             Spacer(minLength: 8)
             if manager.installing.contains(item.id) {
                 ProgressView()
-            } else if manager.installedSources[item.id] != nil {
+            } else if let source = manager.installedSources[item.id] {
+                NavigationLink {
+                    AidokuSourceBrowserView(source: source, model: model)
+                } label: {
+                    Image(systemName: "magnifyingglass")
+                }
+                .buttonStyle(.bordered)
                 Button("Update") { install(item) }
                     .buttonStyle(.bordered)
                     .controlSize(.small)
