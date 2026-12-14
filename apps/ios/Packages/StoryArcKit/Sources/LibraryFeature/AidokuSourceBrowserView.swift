@@ -3,6 +3,8 @@ import SwiftUI
 import AidokuRunner
 import ZIPFoundation
 
+// swiftlint:disable line_length
+
 /// Search and browse one installed Aidoku source.
 struct AidokuSourceBrowserView: View {
     let source: AidokuRunner.Source
@@ -169,6 +171,8 @@ private struct AidokuMangaDetailView: View {
         }
     }
 
+    // The page pipeline coordinates multiple Aidoku page representations and the existing importer.
+    // swiftlint:disable cyclomatic_complexity function_body_length
     private func download(_ chapter: AidokuRunner.Chapter) async {
         guard !downloading.contains(chapter.key) else { return }
         downloading.insert(chapter.key)
@@ -207,8 +211,7 @@ private struct AidokuMangaDetailView: View {
                         defer {
                             Task { try? await source.runner.remove(value: imageReference) }
                         }
-                        let responseHeaders = httpResponse.allHeaderFields.reduce(into: [String: String]()) {
-                            headers, field in
+                        let responseHeaders = httpResponse.allHeaderFields.reduce(into: [String: String]()) { headers, field in
                             guard let key = field.key as? String else { return }
                             headers[key] = String(describing: field.value)
                         }
