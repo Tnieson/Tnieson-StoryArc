@@ -134,6 +134,8 @@ struct LocalPickerTests {
     func fileOffersImportableTypes() {
         #expect(LocalPick.file.contentTypes == ImportableTypes.all)
         #expect(!LocalPick.file.contentTypes.contains(.folder))
+        // Some Files providers report a generic data type for files with known extensions.
+        #expect(LocalPick.file.contentTypes.contains(.data))
     }
 
     /// CB7 stays out, and a folder never becomes an importable type by accident.
