@@ -4,9 +4,9 @@ name: iOS — Signulous IPA
 # The widget is intentionally removed: its App Group entitlement requires a separately
 # provisioned Apple App Group and is not needed for the main reading app.
 on:
+  # Build an IPA on demand while developing; also build automatically after changes
+  # reach main. Pull-request updates use the iOS validation workflow instead.
   workflow_dispatch:
-  pull_request:
-    paths: ['.github/workflows/ios-signulous.yml', 'apps/ios/**']
   push:
     branches: [main]
     paths: ['.github/workflows/ios-signulous.yml', 'apps/ios/**']
@@ -15,8 +15,10 @@ permissions:
   contents: read
 
 concurrency:
-  group: signulous-ipa-${{ github.ref }}-${{ github.sha }}
-  cancel-in-progress: false
+  # One Signulous build per branch. A newer request supersedes an older queued/running
+  # IPA build for that branch, avoiding duplicate artifacts from successive commits.
+  group: signulous-ipa-${{ github.ref }}
+  cancel-in-progress: true
 
 env:
   DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
