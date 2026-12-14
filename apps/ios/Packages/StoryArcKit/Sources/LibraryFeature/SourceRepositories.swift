@@ -3,7 +3,6 @@ import Observation
 import AidokuRunner
 import ReadiumZIPFoundation
 
-
 /// Aidoku-compatible repository metadata. Runtime source execution is provided by AidokuRunner.
 public struct RepositorySource: Codable, Hashable, Identifiable, Sendable {
     public let id: String
