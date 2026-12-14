@@ -45,13 +45,6 @@ jobs:
           test -x "$METAL_COMPILER"
           echo "Metal compiler installed: $METAL_COMPILER"
 
-      - name: Install Metal Toolchain
-        run: |
-          xcodebuild -downloadComponent MetalToolchain
-          METAL_COMPILER="$(xcrun --find metal)"
-          test -x "$METAL_COMPILER"
-          echo "Metal compiler installed: $METAL_COMPILER"
-
       # The pure-Swift targets build on the host, so the fast gate needs no
       # simulator runtime at all.
       #
@@ -179,6 +172,13 @@ jobs:
       # next steps need: an installable app and a test bundle. A generic build leaves
       # neither, which is why this job used to hand everything to one `xcodebuild test` and
       # had no seam to seed the device in.
+      - name: Install Metal Toolchain
+        run: |
+          xcodebuild -downloadComponent MetalToolchain
+          METAL_COMPILER="$(xcrun --find metal)"
+          test -x "$METAL_COMPILER"
+          echo "Metal compiler installed: $METAL_COMPILER"
+
       - name: Build for testing
         run: pnpm build:ios:ui
 
