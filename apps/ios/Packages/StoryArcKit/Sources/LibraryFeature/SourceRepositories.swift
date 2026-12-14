@@ -30,14 +30,14 @@ struct RepositorySource: Codable, Hashable, Identifiable, Sendable {
     var resolvedDownloadURL: URL? {
         guard let repositoryURL else { return nil }
         if let downloadURL { return URL(string: downloadURL, relativeTo: repositoryURL)?.absoluteURL }
-        if let file { return URL(string: "sources/\(file)", relativeTo: repositoryURL)?.absoluteURL }
+        if let file { return URL(string: file, relativeTo: repositoryURL)?.absoluteURL }
         return nil
     }
 
     var resolvedIconURL: URL? {
         guard let repositoryURL else { return nil }
         if let iconURL { return URL(string: iconURL, relativeTo: repositoryURL)?.absoluteURL }
-        if let icon { return URL(string: "icons/\(icon)", relativeTo: repositoryURL)?.absoluteURL }
+        if let icon { return URL(string: icon, relativeTo: repositoryURL)?.absoluteURL }
         return nil
     }
 
