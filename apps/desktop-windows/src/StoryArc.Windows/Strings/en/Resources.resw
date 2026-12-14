@@ -2779,12 +2779,12 @@
     <comment>reader.menu.settings</comment>
   </data>
   <data name="reader_menu_themes" xml:space="preserve">
-    <value>Reading themes</value>
+    <value>Appearance</value>
     <comment>reader.menu.themes</comment>
   </data>
-  <data name="reader_menu_themes_ReaderFeature" xml:space="preserve">
-    <value>Appearance</value>
-    <comment>reader.menu.themes@ReaderFeature</comment>
+  <data name="reader_menu_themes_EpubReaderFeature" xml:space="preserve">
+    <value>Reading themes</value>
+    <comment>reader.menu.themes@EpubReaderFeature</comment>
   </data>
   <data name="reader_offline_brief" xml:space="preserve">
     <value>Waiting for the network…</value>

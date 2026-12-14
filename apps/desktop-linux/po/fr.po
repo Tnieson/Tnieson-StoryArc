@@ -2215,10 +2215,10 @@ msgid "reader.menu.settings"
 msgstr "Réglages"
 
 msgid "reader.menu.themes"
-msgstr "Thèmes de lecture"
-
-msgid "reader.menu.themes@ReaderFeature"
 msgstr "Apparence"
+
+msgid "reader.menu.themes@EpubReaderFeature"
+msgstr "Thèmes de lecture"
 
 msgid "reader.offline.brief"
 msgstr "En attente du réseau…"

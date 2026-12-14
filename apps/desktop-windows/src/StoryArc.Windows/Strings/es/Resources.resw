@@ -3902,6 +3902,150 @@
     <value>¿Quitar {0}?</value>
     <comment>source.remove.title %@</comment>
   </data>
+  <data name="source_repositories_add_action" xml:space="preserve">
+    <value>Añadir</value>
+    <comment>source.repositories.add.action</comment>
+  </data>
+  <data name="source_repositories_add_message" xml:space="preserve">
+    <value>Pega la URL del repositorio. StoryArc acepta formatos de índice de repositorios de Aidoku.</value>
+    <comment>source.repositories.add.message</comment>
+  </data>
+  <data name="source_repositories_add_title" xml:space="preserve">
+    <value>Añadir repositorio</value>
+    <comment>source.repositories.add.title</comment>
+  </data>
+  <data name="source_repositories_alert_title" xml:space="preserve">
+    <value>Repositorio de fuentes</value>
+    <comment>source.repositories.alert.title</comment>
+  </data>
+  <data name="source_repositories_cancel" xml:space="preserve">
+    <value>Cancelar</value>
+    <comment>source.repositories.cancel</comment>
+  </data>
+  <data name="source_repositories_chapter" xml:space="preserve">
+    <value>Capítulo</value>
+    <comment>source.repositories.chapter</comment>
+  </data>
+  <data name="source_repositories_chapter_added" xml:space="preserve">
+    <value>Capítulo añadido a tu biblioteca de StoryArc</value>
+    <comment>source.repositories.chapter.added</comment>
+  </data>
+  <data name="source_repositories_chapters" xml:space="preserve">
+    <value>Capítulos</value>
+    <comment>source.repositories.chapters</comment>
+  </data>
+  <data name="source_repositories_chapters_loading" xml:space="preserve">
+    <value>Cargando capítulos…</value>
+    <comment>source.repositories.chapters.loading</comment>
+  </data>
+  <data name="source_repositories_download" xml:space="preserve">
+    <value>Descargar</value>
+    <comment>source.repositories.download</comment>
+  </data>
+  <data name="source_repositories_empty_description" xml:space="preserve">
+    <value>Añade un repositorio de fuentes de Aidoku para explorar sus fuentes disponibles.</value>
+    <comment>source.repositories.empty.description</comment>
+  </data>
+  <data name="source_repositories_empty_title" xml:space="preserve">
+    <value>Aún no hay repositorios</value>
+    <comment>source.repositories.empty.title</comment>
+  </data>
+  <data name="source_repositories_error_archiveInvalid" xml:space="preserve">
+    <value>El archivo descargado de la fuente no es válido o no es seguro.</value>
+    <comment>source.repositories.error.archiveInvalid</comment>
+  </data>
+  <data name="source_repositories_error_downloadFailed" xml:space="preserve">
+    <value>No se pudo descargar la fuente.</value>
+    <comment>source.repositories.error.downloadFailed</comment>
+  </data>
+  <data name="source_repositories_error_importFailed" xml:space="preserve">
+    <value>StoryArc no pudo añadir este capítulo a la biblioteca.</value>
+    <comment>source.repositories.error.importFailed</comment>
+  </data>
+  <data name="source_repositories_error_invalidArchive" xml:space="preserve">
+    <value>Falta un archivo de páginas o no es válido.</value>
+    <comment>source.repositories.error.invalidArchive</comment>
+  </data>
+  <data name="source_repositories_error_invalidRepository" xml:space="preserve">
+    <value>Esta URL no contiene un repositorio de fuentes de Aidoku compatible.</value>
+    <comment>source.repositories.error.invalidRepository</comment>
+  </data>
+  <data name="source_repositories_error_invalidSourceIdentifier" xml:space="preserve">
+    <value>El repositorio contiene un identificador de fuente no válido.</value>
+    <comment>source.repositories.error.invalidSourceIdentifier</comment>
+  </data>
+  <data name="source_repositories_error_invalidURL" xml:space="preserve">
+    <value>Introduce una URL de repositorio HTTP o HTTPS válida.</value>
+    <comment>source.repositories.error.invalidURL</comment>
+  </data>
+  <data name="source_repositories_error_missingDownload" xml:space="preserve">
+    <value>Esta fuente no proporciona una URL de descarga.</value>
+    <comment>source.repositories.error.missingDownload</comment>
+  </data>
+  <data name="source_repositories_error_missingManifest" xml:space="preserve">
+    <value>El archivo no contiene source.json.</value>
+    <comment>source.repositories.error.missingManifest</comment>
+  </data>
+  <data name="source_repositories_error_noPages" xml:space="preserve">
+    <value>La fuente no devolvió páginas para este capítulo.</value>
+    <comment>source.repositories.error.noPages</comment>
+  </data>
+  <data name="source_repositories_error_pageDownload" xml:space="preserve">
+    <value>No se pudo descargar una página.</value>
+    <comment>source.repositories.error.pageDownload</comment>
+  </data>
+  <data name="source_repositories_error_pageProcessing" xml:space="preserve">
+    <value>Esta fuente requiere un procesamiento de páginas personalizado que StoryArc aún no admite.</value>
+    <comment>source.repositories.error.pageProcessing</comment>
+  </data>
+  <data name="source_repositories_error_unsupportedPage" xml:space="preserve">
+    <value>Este capítulo contiene un tipo de página que StoryArc todavía no puede importar.</value>
+    <comment>source.repositories.error.unsupportedPage</comment>
+  </data>
+  <data name="source_repositories_get" xml:space="preserve">
+    <value>Obtener</value>
+    <comment>source.repositories.get</comment>
+  </data>
+  <data name="source_repositories_languages_multiple" xml:space="preserve">
+    <value>Varios idiomas</value>
+    <comment>source.repositories.languages.multiple</comment>
+  </data>
+  <data name="source_repositories_loadMore" xml:space="preserve">
+    <value>Cargar más</value>
+    <comment>source.repositories.loadMore</comment>
+  </data>
+  <data name="source_repositories_loading" xml:space="preserve">
+    <value>Cargando repositorios…</value>
+    <comment>source.repositories.loading</comment>
+  </data>
+  <data name="source_repositories_ok" xml:space="preserve">
+    <value>OK</value>
+    <comment>source.repositories.ok</comment>
+  </data>
+  <data name="source_repositories_search" xml:space="preserve">
+    <value>Buscar fuentes</value>
+    <comment>source.repositories.search</comment>
+  </data>
+  <data name="source_repositories_title" xml:space="preserve">
+    <value>Repositorios de fuentes</value>
+    <comment>source.repositories.title</comment>
+  </data>
+  <data name="source_repositories_update" xml:space="preserve">
+    <value>Actualizar</value>
+    <comment>source.repositories.update</comment>
+  </data>
+  <data name="source_repositories_url" xml:space="preserve">
+    <value>URL del repositorio</value>
+    <comment>source.repositories.url</comment>
+  </data>
+  <data name="source_repositories_version" xml:space="preserve">
+    <value>Versión</value>
+    <comment>source.repositories.version</comment>
+  </data>
+  <data name="source_repositories_version____" xml:space="preserve">
+    <value>Versión {0} · {1}</value>
+    <comment>source.repositories.version % %</comment>
+  </data>
   <data name="source_state_connected" xml:space="preserve">
     <value>Conectada</value>
     <comment>source.state.connected</comment>
@@ -3977,6 +4121,10 @@
   <data name="sources_add_kavita" xml:space="preserve">
     <value>Biblioteca Kavita</value>
     <comment>sources.add.kavita</comment>
+  </data>
+  <data name="sources_add_repositories" xml:space="preserve">
+    <value>Repositorios de fuentes</value>
+    <comment>sources.add.repositories</comment>
   </data>
   <data name="sources_add_share" xml:space="preserve">
     <value>Un ordenador en tu red</value>

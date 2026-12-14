@@ -3091,6 +3091,115 @@ msgstr "Entfernen"
 msgid "source.remove.title %s"
 msgstr "%s entfernen?"
 
+msgid "source.repositories.add.action"
+msgstr "Hinzufügen"
+
+msgid "source.repositories.add.message"
+msgstr "Füge die Repository-URL ein. StoryArc unterstützt Aidoku-Repository-Indexformate."
+
+msgid "source.repositories.add.title"
+msgstr "Repository hinzufügen"
+
+msgid "source.repositories.alert.title"
+msgstr "Quell-Repository"
+
+msgid "source.repositories.cancel"
+msgstr "Abbrechen"
+
+msgid "source.repositories.chapter"
+msgstr "Kapitel"
+
+msgid "source.repositories.chapter.added"
+msgstr "Kapitel zur StoryArc-Bibliothek hinzugefügt"
+
+msgid "source.repositories.chapters"
+msgstr "Kapitel"
+
+msgid "source.repositories.chapters.loading"
+msgstr "Kapitel werden geladen…"
+
+msgid "source.repositories.download"
+msgstr "Herunterladen"
+
+msgid "source.repositories.empty.description"
+msgstr "Füge ein Aidoku-Quellenrepository hinzu, um verfügbare Quellen zu durchsuchen."
+
+msgid "source.repositories.empty.title"
+msgstr "Noch keine Repositories"
+
+msgid "source.repositories.error.archiveInvalid"
+msgstr "Das heruntergeladene Quellenarchiv ist ungültig oder unsicher."
+
+msgid "source.repositories.error.downloadFailed"
+msgstr "Der Download der Quelle ist fehlgeschlagen."
+
+msgid "source.repositories.error.importFailed"
+msgstr "StoryArc konnte dieses Kapitel nicht zur Bibliothek hinzufügen."
+
+msgid "source.repositories.error.invalidArchive"
+msgstr "Ein Seitenarchiv fehlt oder ist ungültig."
+
+msgid "source.repositories.error.invalidRepository"
+msgstr "Diese URL enthält kein unterstütztes Aidoku-Quellenrepository."
+
+msgid "source.repositories.error.invalidSourceIdentifier"
+msgstr "Das Repository enthält eine ungültige Quellenkennung."
+
+msgid "source.repositories.error.invalidURL"
+msgstr "Gib eine gültige HTTP- oder HTTPS-Repository-URL ein."
+
+msgid "source.repositories.error.missingDownload"
+msgstr "Diese Quelle stellt keine Download-URL bereit."
+
+msgid "source.repositories.error.missingManifest"
+msgstr "Das Archiv enthält keine source.json."
+
+msgid "source.repositories.error.noPages"
+msgstr "Die Quelle hat für dieses Kapitel keine Seiten zurückgegeben."
+
+msgid "source.repositories.error.pageDownload"
+msgstr "Eine Seite konnte nicht heruntergeladen werden."
+
+msgid "source.repositories.error.pageProcessing"
+msgstr "Diese Quelle benötigt eine benutzerdefinierte Seitenverarbeitung, die StoryArc noch nicht unterstützt."
+
+msgid "source.repositories.error.unsupportedPage"
+msgstr "Dieses Kapitel enthält einen Seitentyp, den StoryArc noch nicht importieren kann."
+
+msgid "source.repositories.get"
+msgstr "Laden"
+
+msgid "source.repositories.languages.multiple"
+msgstr "Mehrere Sprachen"
+
+msgid "source.repositories.loadMore"
+msgstr "Mehr laden"
+
+msgid "source.repositories.loading"
+msgstr "Repositories werden geladen…"
+
+msgid "source.repositories.ok"
+msgstr "OK"
+
+msgid "source.repositories.search"
+msgstr "Quellen suchen"
+
+msgid "source.repositories.title"
+msgstr "Quell-Repositories"
+
+msgid "source.repositories.update"
+msgstr "Aktualisieren"
+
+msgid "source.repositories.url"
+msgstr "Repository-URL"
+
+msgid "source.repositories.version"
+msgstr "Version"
+
+#, c-format
+msgid "source.repositories.version % %"
+msgstr "Version %1$s · %2$s"
+
 msgid "source.state.connected"
 msgstr "Verbunden"
 
@@ -3150,6 +3259,9 @@ msgstr "Datei öffnen"
 
 msgid "sources.add.kavita"
 msgstr "Kavita-Bibliothek"
+
+msgid "sources.add.repositories"
+msgstr "Quell-Repositories"
 
 msgid "sources.add.share"
 msgstr "Ein Computer in Ihrem Netzwerk"
