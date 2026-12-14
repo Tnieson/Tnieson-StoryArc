@@ -2215,10 +2215,10 @@ msgid "reader.menu.settings"
 msgstr "Réglages"
 
 msgid "reader.menu.themes"
-msgstr "Apparence"
-
-msgid "reader.menu.themes@EpubReaderFeature"
 msgstr "Thèmes de lecture"
+
+msgid "reader.menu.themes@ReaderFeature"
+msgstr "Apparence"
 
 msgid "reader.offline.brief"
 msgstr "En attente du réseau…"
@@ -3091,6 +3091,115 @@ msgstr "Retirer"
 msgid "source.remove.title %s"
 msgstr "Retirer %s ?"
 
+msgid "source.repositories.add.action"
+msgstr "Ajouter"
+
+msgid "source.repositories.add.message"
+msgstr "Collez l’URL du dépôt. StoryArc accepte les formats d’index de dépôts Aidoku."
+
+msgid "source.repositories.add.title"
+msgstr "Ajouter un dépôt"
+
+msgid "source.repositories.alert.title"
+msgstr "Dépôt de sources"
+
+msgid "source.repositories.cancel"
+msgstr "Annuler"
+
+msgid "source.repositories.chapter"
+msgstr "Chapitre"
+
+msgid "source.repositories.chapter.added"
+msgstr "Chapitre ajouté à votre bibliothèque StoryArc"
+
+msgid "source.repositories.chapters"
+msgstr "Chapitres"
+
+msgid "source.repositories.chapters.loading"
+msgstr "Chargement des chapitres…"
+
+msgid "source.repositories.download"
+msgstr "Télécharger"
+
+msgid "source.repositories.empty.description"
+msgstr "Ajoutez un dépôt de sources Aidoku pour parcourir ses sources disponibles."
+
+msgid "source.repositories.empty.title"
+msgstr "Aucun dépôt pour le moment"
+
+msgid "source.repositories.error.archiveInvalid"
+msgstr "L’archive de la source téléchargée est invalide ou dangereuse."
+
+msgid "source.repositories.error.downloadFailed"
+msgstr "Le téléchargement de la source a échoué."
+
+msgid "source.repositories.error.importFailed"
+msgstr "StoryArc n’a pas pu ajouter ce chapitre à la bibliothèque."
+
+msgid "source.repositories.error.invalidArchive"
+msgstr "Une archive de pages est absente ou invalide."
+
+msgid "source.repositories.error.invalidRepository"
+msgstr "Cette URL ne contient pas de dépôt de sources Aidoku pris en charge."
+
+msgid "source.repositories.error.invalidSourceIdentifier"
+msgstr "Le dépôt contient un identifiant de source invalide."
+
+msgid "source.repositories.error.invalidURL"
+msgstr "Saisissez une URL de dépôt HTTP ou HTTPS valide."
+
+msgid "source.repositories.error.missingDownload"
+msgstr "Cette source ne fournit pas d’URL de téléchargement."
+
+msgid "source.repositories.error.missingManifest"
+msgstr "L’archive ne contient pas source.json."
+
+msgid "source.repositories.error.noPages"
+msgstr "La source n’a renvoyé aucune page pour ce chapitre."
+
+msgid "source.repositories.error.pageDownload"
+msgstr "Une page n’a pas pu être téléchargée."
+
+msgid "source.repositories.error.pageProcessing"
+msgstr "Cette source nécessite un traitement personnalisé des pages que StoryArc ne peut pas encore effectuer."
+
+msgid "source.repositories.error.unsupportedPage"
+msgstr "Ce chapitre contient un type de page que StoryArc ne peut pas encore importer."
+
+msgid "source.repositories.get"
+msgstr "Obtenir"
+
+msgid "source.repositories.languages.multiple"
+msgstr "Plusieurs langues"
+
+msgid "source.repositories.loadMore"
+msgstr "Afficher plus"
+
+msgid "source.repositories.loading"
+msgstr "Chargement des dépôts…"
+
+msgid "source.repositories.ok"
+msgstr "OK"
+
+msgid "source.repositories.search"
+msgstr "Rechercher des sources"
+
+msgid "source.repositories.title"
+msgstr "Dépôts de sources"
+
+msgid "source.repositories.update"
+msgstr "Mettre à jour"
+
+msgid "source.repositories.url"
+msgstr "URL du dépôt"
+
+msgid "source.repositories.version"
+msgstr "Version"
+
+#, c-format
+msgid "source.repositories.version % %"
+msgstr "Version %1$s · %2$s"
+
 msgid "source.state.connected"
 msgstr "Connectée"
 
@@ -3150,6 +3259,9 @@ msgstr "Ouvrir un fichier"
 
 msgid "sources.add.kavita"
 msgstr "Bibliothèque Kavita"
+
+msgid "sources.add.repositories"
+msgstr "Dépôts de sources"
 
 msgid "sources.add.share"
 msgstr "Un ordinateur sur votre réseau"
