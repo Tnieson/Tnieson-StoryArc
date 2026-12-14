@@ -4,63 +4,63 @@ import AidokuRunner
 import ReadiumZIPFoundation
 
 /// Aidoku-compatible repository metadata. Runtime source execution is provided by AidokuRunner.
-public struct RepositorySource: Codable, Hashable, Identifiable, Sendable {
-    public let id: String
-    public let name: String
-    public let version: Int
-    public let iconURL: String?
-    public let downloadURL: String?
-    public let languages: [String]?
-    public let contentRating: SourceContentRating?
-    public let altNames: [String]?
-    public let baseURL: String?
-    public let minAppVersion: String?
-    public let maxAppVersion: String?
-    public let lang: String?
-    public let nsfw: Int?
-    public let file: String?
-    public let icon: String?
-    public var repositoryURL: URL?
+struct RepositorySource: Codable, Hashable, Identifiable, Sendable {
+    let id: String
+    let name: String
+    let version: Int
+    let iconURL: String?
+    let downloadURL: String?
+    let languages: [String]?
+    let contentRating: SourceContentRating?
+    let altNames: [String]?
+    let baseURL: String?
+    let minAppVersion: String?
+    let maxAppVersion: String?
+    let lang: String?
+    let nsfw: Int?
+    let file: String?
+    let icon: String?
+    var repositoryURL: URL?
 
     enum CodingKeys: String, CodingKey {
         case id, name, version, iconURL, downloadURL, languages, contentRating
         case altNames, baseURL, minAppVersion, maxAppVersion, lang, nsfw, file, icon
     }
 
-    public var resolvedDownloadURL: URL? {
+    var resolvedDownloadURL: URL? {
         guard let repositoryURL else { return nil }
         if let downloadURL { return URL(string: downloadURL, relativeTo: repositoryURL)?.absoluteURL }
         if let file { return URL(string: "sources/\(file)", relativeTo: repositoryURL)?.absoluteURL }
         return nil
     }
 
-    public var resolvedIconURL: URL? {
+    var resolvedIconURL: URL? {
         guard let repositoryURL else { return nil }
         if let iconURL { return URL(string: iconURL, relativeTo: repositoryURL)?.absoluteURL }
         if let icon { return URL(string: "icons/\(icon)", relativeTo: repositoryURL)?.absoluteURL }
         return nil
     }
 
-    public var resolvedLanguages: [String] { languages ?? lang.map { [$0] } ?? [] }
-    public var resolvedRating: SourceContentRating {
+    var resolvedLanguages: [String] { languages ?? lang.map { [$0] } ?? [] }
+    var resolvedRating: SourceContentRating {
         if let contentRating { return contentRating }
         if let nsfw, let rating = SourceContentRating(rawValue: nsfw) { return rating }
         return .safe
     }
 
-    public func from(repository: URL) -> Self {
+    func from(repository: URL) -> Self {
         var copy = self
         copy.repositoryURL = repository
         return copy
     }
 }
 
-public struct SourceRepository: Identifiable, Hashable, Sendable {
-    public let url: URL
-    public let name: String
-    public let feedbackURL: URL?
-    public let sources: [RepositorySource]
-    public var id: URL { url }
+struct SourceRepository: Identifiable, Hashable, Sendable {
+    let url: URL
+    let name: String
+    let feedbackURL: URL?
+    let sources: [RepositorySource]
+    var id: URL { url }
 }
 
 private struct RepositoryDocument: Decodable {
@@ -73,19 +73,19 @@ private struct RepositoryDocument: Decodable {
 /// The same index formats as Aidoku are accepted: modern repository JSON and legacy source arrays.
 @MainActor
 @Observable
-public final class SourceRepositoryManager {
-    public private(set) var repositories: [SourceRepository] = []
-    public private(set) var installedSources: [String: AidokuRunner.Source] = [:]
-    public private(set) var loading = false
-    public private(set) var errorMessage: String?
-    public private(set) var installing: Set<String> = []
+final class SourceRepositoryManager {
+    private(set) var repositories: [SourceRepository] = []
+    private(set) var installedSources: [String: AidokuRunner.Source] = [:]
+    private(set) var loading = false
+    private(set) var errorMessage: String?
+    private(set) var installing: Set<String> = []
 
     private let defaults: UserDefaults
     private let session: URLSession
     private let root: URL
     private let key = "storyarc.aidoku.repositories.v1"
 
-    public init(
+    init(
         defaults: UserDefaults = .standard,
         session: URLSession = .shared,
         root: URL? = nil
@@ -97,11 +97,11 @@ public final class SourceRepositoryManager {
         try? FileManager.default.createDirectory(at: self.root, withIntermediateDirectories: true)
     }
 
-    public var repositoryURLs: [URL] {
+    var repositoryURLs: [URL] {
         (defaults.stringArray(forKey: key) ?? []).compactMap(URL.init(string:))
     }
 
-    public func reload() async {
+    func reload() async {
         loading = true
         errorMessage = nil
         var loaded: [SourceRepository] = []
@@ -117,7 +117,7 @@ public final class SourceRepositoryManager {
         loading = false
     }
 
-    public func addRepository(_ raw: String) async throws {
+    func addRepository(_ raw: String) async throws {
         guard let url = URL(string: raw.trimmingCharacters(in: .whitespacesAndNewlines)),
               let scheme = url.scheme?.lowercased(), ["https", "http"].contains(scheme),
               url.host != nil else { throw RepositoryError.invalidURL }
@@ -130,12 +130,12 @@ public final class SourceRepositoryManager {
         repositories.sort { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
     }
 
-    public func removeRepository(_ repository: SourceRepository) {
+    func removeRepository(_ repository: SourceRepository) {
         defaults.set(repositoryURLs.filter { $0 != repository.url }.map(\.absoluteString), forKey: key)
         repositories.removeAll { $0.id == repository.id }
     }
 
-    public func install(_ item: RepositorySource) async throws {
+    func install(_ item: RepositorySource) async throws {
         guard !item.id.isEmpty, item.id != ".", item.id != "..",
               item.id.range(of: "^[A-Za-z0-9._-]+$", options: .regularExpression) != nil
         else { throw RepositoryError.invalidSourceIdentifier }
@@ -155,10 +155,8 @@ public final class SourceRepositoryManager {
         try FileManager.default.createDirectory(at: staging, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: staging) }
 
-        guard let archive = Archive(url: archiveURL, accessMode: .read) else {
-            throw RepositoryError.invalidArchive
-        }
-        for entry in archive {
+        let archive = try await Archive(url: archiveURL, accessMode: .read)
+        for entry in try await archive.entries() {
             let relative = entry.path
             guard !relative.hasPrefix("/"),
                   !relative.split(separator: "/").contains(".."),
@@ -169,7 +167,7 @@ public final class SourceRepositoryManager {
                 at: output.deletingLastPathComponent(),
                 withIntermediateDirectories: true
             )
-            _ = try archive.extract(entry, to: output)
+            _ = try await archive.extract(entry, to: output)
         }
 
         let sourceDirectory = try Self.findSourceDirectory(in: staging)
@@ -179,7 +177,7 @@ public final class SourceRepositoryManager {
         installedSources[item.id] = source
     }
 
-    public func removeInstalledSource(id: String) {
+    func removeInstalledSource(id: String) {
         installedSources.removeValue(forKey: id)
         try? FileManager.default.removeItem(at: root.appendingPathComponent(id, isDirectory: true))
     }
@@ -251,11 +249,11 @@ public final class SourceRepositoryManager {
     }
 }
 
-public enum RepositoryError: LocalizedError {
+enum RepositoryError: LocalizedError {
     // swiftlint:disable:next line_length
     case invalidURL, invalidRepository, invalidSourceIdentifier, missingDownload, downloadFailed, invalidArchive, missingSourceManifest
 
-    public var errorDescription: String? {
+    var errorDescription: String? {
         switch self {
         // swiftlint:disable:next line_length
         case .invalidURL: String(localized: "source.repositories.error.invalidURL", bundle: .module.inChosenLanguage, locale: .storyArc)
