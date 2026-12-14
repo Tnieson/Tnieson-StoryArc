@@ -246,13 +246,13 @@ public enum RepositoryError: LocalizedError {
 
     public var errorDescription: String? {
         switch self {
-        case .invalidURL: String(localized: "source.repositories.error.invalidURL", bundle: .module)
-        case .invalidRepository: String(localized: "source.repositories.error.invalidRepository", bundle: .module)
-        case .invalidSourceIdentifier: String(localized: "source.repositories.error.invalidSourceIdentifier", bundle: .module)
-        case .missingDownload: String(localized: "source.repositories.error.missingDownload", bundle: .module)
-        case .downloadFailed: String(localized: "source.repositories.error.downloadFailed", bundle: .module)
-        case .invalidArchive: String(localized: "source.repositories.error.archiveInvalid", bundle: .module)
-        case .missingSourceManifest: String(localized: "source.repositories.error.missingManifest", bundle: .module)
+        case .invalidURL: String(localized: "source.repositories.error.invalidURL", bundle: .module.inChosenLanguage, locale: .storyArc)
+        case .invalidRepository: String(localized: "source.repositories.error.invalidRepository", bundle: .module.inChosenLanguage, locale: .storyArc)
+        case .invalidSourceIdentifier: String(localized: "source.repositories.error.invalidSourceIdentifier", bundle: .module.inChosenLanguage, locale: .storyArc)
+        case .missingDownload: String(localized: "source.repositories.error.missingDownload", bundle: .module.inChosenLanguage, locale: .storyArc)
+        case .downloadFailed: String(localized: "source.repositories.error.downloadFailed", bundle: .module.inChosenLanguage, locale: .storyArc)
+        case .invalidArchive: String(localized: "source.repositories.error.archiveInvalid", bundle: .module.inChosenLanguage, locale: .storyArc)
+        case .missingSourceManifest: String(localized: "source.repositories.error.missingManifest", bundle: .module.inChosenLanguage, locale: .storyArc)
         }
     }
 }
