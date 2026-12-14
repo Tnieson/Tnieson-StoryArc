@@ -15,11 +15,11 @@ public struct SourceRepositoriesView: View {
     public var body: some View {
         List {
             if manager.repositories.isEmpty && !manager.loading {
-                ContentUnavailableView(
-                    "No repositories yet",
-                    systemImage: "shippingbox",
-                    description: Text("Add an Aidoku source repository to browse its available sources.")
-                )
+                ContentUnavailableView {
+                    Label("source.repositories.empty.title", systemImage: "shippingbox", bundle: .module)
+                } description: {
+                    Text("source.repositories.empty.description", bundle: .module)
+                }
             }
 
             ForEach(manager.repositories) { repository in
@@ -51,8 +51,8 @@ public struct SourceRepositoriesView: View {
                 }
             }
         }
-        .navigationTitle("Source Repositories")
-        .searchable(text: $search, prompt: "Search sources")
+        .navigationTitle(Text("source.repositories.title", bundle: .module))
+        .searchable(text: $search, prompt: Text("source.repositories.search", bundle: .module))
         .toolbar {
             ToolbarItem(placement: .topBarLeading) {
                 Button {
@@ -72,12 +72,12 @@ public struct SourceRepositoriesView: View {
         }
         .overlay {
             if manager.loading && manager.repositories.isEmpty {
-                ProgressView("Loading repositories…")
+                ProgressView { Text("source.repositories.loading", bundle: .module) }
             }
         }
         .task { await manager.reload() }
         .alert(
-            showingAddRepository ? "Add repository" : "Source repository",
+            Text(showingAddRepository ? "source.repositories.add.title" : "source.repositories.alert.title", bundle: .module),
             isPresented: Binding(
                 get: { showingAddRepository || notice != nil },
                 set: {
@@ -89,24 +89,32 @@ public struct SourceRepositoriesView: View {
             )
         ) {
             if showingAddRepository {
-                TextField("Repository URL", text: $repositoryAddress)
+                TextField(text: $repositoryAddress) {
+                    Text("source.repositories.url", bundle: .module)
+                }
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
-                Button("Cancel", role: .cancel) { repositoryAddress = "" }
-                Button("Add") {
+                Button(role: .cancel) { repositoryAddress = "" } label: {
+                    Text("source.repositories.cancel", bundle: .module)
+                }
+                Button {
                     let address = repositoryAddress
                     repositoryAddress = ""
                     Task {
                         do { try await manager.addRepository(address) }
                         catch { notice = error.localizedDescription }
                     }
+                } label: {
+                    Text("source.repositories.add.action", bundle: .module)
                 }
             } else {
-                Button("OK", role: .cancel) { notice = nil }
+                Button(role: .cancel) { notice = nil } label: {
+                    Text("source.repositories.ok", bundle: .module)
+                }
             }
         } message: {
             if showingAddRepository {
-                Text("Paste the repository URL. StoryArc accepts Aidoku repository index formats.")
+                Text("source.repositories.add.message", bundle: .module)
             } else {
                 Text(notice ?? "")
             }
@@ -131,7 +139,7 @@ public struct SourceRepositoriesView: View {
                 Text(item.resolvedLanguages.isEmpty ? "Multiple languages" : item.resolvedLanguages.joined(separator: ", "))
                     .font(.caption)
                     .foregroundStyle(.secondary)
-                Text("Version \(item.version) · \(item.id)")
+                Text("source.repositories.version \(item.version) \(item.id)", bundle: .module)
                     .font(.caption2)
                     .foregroundStyle(.tertiary)
             }
@@ -145,11 +153,15 @@ public struct SourceRepositoriesView: View {
                     Image(systemName: "magnifyingglass")
                 }
                 .buttonStyle(.bordered)
-                Button("Update") { install(item) }
+                Button { install(item) } label: {
+                    Text("source.repositories.update", bundle: .module)
+                }
                     .buttonStyle(.bordered)
                     .controlSize(.small)
             } else {
-                Button("Get") { install(item) }
+                Button { install(item) } label: {
+                    Text("source.repositories.get", bundle: .module)
+                }
                     .buttonStyle(.borderedProminent)
                     .controlSize(.small)
             }
