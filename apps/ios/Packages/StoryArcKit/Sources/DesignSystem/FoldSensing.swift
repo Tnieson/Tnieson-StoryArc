@@ -6,9 +6,8 @@ public import StoryArcCore
 // devices*, and `foldables-and-iphone-duo`.
 //
 // iOS 27.1 reports the fold as a `ReservedRegion` of kind `.division`, the camera as one of kind
-// `.occlusion`, and the hinge through `onHingeChange`. ``FoldSensor`` turns those into one
-// ``DeviceFold`` at the edge, because `ReservedRegion` has no public initializer. A test or a
-// snapshot hands a ``DeviceFold`` in through the environment instead.
+// `.occlusion`, and the hinge through `onHingeChange`. Those APIs are supplied by the iOS 27.1
+// SDK. Older SDKs keep the flat-layout fallback and never need to resolve those symbols.
 //
 // Here rather than in one reader, because the comic reader and the EPUB reader share this module
 // and no other.
@@ -25,7 +24,7 @@ extension View {
     /// a display with no reserved region.
     @ViewBuilder
     public func sensingFold(into fold: Binding<DeviceFold?>) -> some View {
-        #if os(iOS)
+        #if compiler(>=6.4) && os(iOS)
         if #available(iOS 27.1, *) {
             modifier(FoldSensor(fold: fold))
         } else {
@@ -37,7 +36,7 @@ extension View {
     }
 }
 
-#if os(iOS)
+#if compiler(>=6.4) && os(iOS)
 /// The edge between iOS 27.1's reserved regions and hinge, and a reader's ``DeviceFold``.
 ///
 /// Assumed: a region's `frame` is in the coordinates of the proxy that was asked, as a safe-area
